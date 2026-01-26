@@ -1,5 +1,4 @@
-# 🐒 (Project name TBD)
-We ll update project name once we figure out what app we are doing
+# Expense Tracker
 
 
 ## Getting started

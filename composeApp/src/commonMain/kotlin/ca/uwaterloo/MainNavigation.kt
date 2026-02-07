@@ -1,0 +1,90 @@
+package ca.uwaterloo
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.PieChart
+import androidx.compose.material.icons.filled.Upload
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import ca.uwaterloo.ui.DashboardScreen
+import ca.uwaterloo.ui.ExportDataScreen
+
+// Tabs
+enum class Screen {
+    Home,
+    Upload,
+    Categories,
+    Budget,
+    Export // Sub-page
+}
+
+@Composable
+fun MainNavigation() {
+    var currentScreen by remember { mutableStateOf(Screen.Home) }
+
+    Scaffold(
+        bottomBar = {
+            // Only show bottom bar on the 4 main tabs
+            if (currentScreen != Screen.Export) {
+                NavigationBar(
+                    containerColor = Color.White
+                ) {
+                    NavigationBarItem(
+                        selected = currentScreen == Screen.Home,
+                        onClick = { currentScreen = Screen.Home },
+                        label = { Text("Home") },
+                        icon = { Icon(Icons.Default.Home, contentDescription = null) }
+                    )
+                    NavigationBarItem(
+                        selected = currentScreen == Screen.Upload,
+                        onClick = { currentScreen = Screen.Upload },
+                        label = { Text("Upload") },
+                        icon = { Icon(Icons.Default.Upload, contentDescription = null) }
+                    )
+                    NavigationBarItem(
+                        selected = currentScreen == Screen.Categories,
+                        onClick = { currentScreen = Screen.Categories },
+                        label = { Text("Categories") },
+                        icon = { Icon(Icons.Default.FolderOpen, contentDescription = null) }
+                    )
+                    NavigationBarItem(
+                        selected = currentScreen == Screen.Budget,
+                        onClick = { currentScreen = Screen.Budget },
+                        label = { Text("Budget") },
+                        icon = { Icon(Icons.Default.PieChart, contentDescription = null) }
+                    )
+                }
+            }
+        }
+    ) {
+        // Part of scaffold's rules (innerPadding)
+        innerPadding ->
+        Box(modifier = Modifier.padding(innerPadding)) {
+            when (currentScreen) {
+                Screen.Home -> DashboardScreen(
+                    onNavigateToExport = { currentScreen = Screen.Export },
+                    onNavigateToUpload = { currentScreen = Screen.Upload }
+                )
+                Screen.Export -> ExportDataScreen(
+                    onBack = { currentScreen = Screen.Home }
+                )
+                Screen.Upload -> PlaceholderScreen("Upload Receipts")
+                Screen.Categories -> PlaceholderScreen("Categories")
+                Screen.Budget -> PlaceholderScreen("Budget Planner")
+            }
+        }
+    }
+}
+
+@Composable
+fun PlaceholderScreen(name: String) {
+    Box(modifier = Modifier.padding(24.dp)) {
+        Text("$name Screen Placeholder", style = MaterialTheme.typography.headlineSmall)
+    }
+}

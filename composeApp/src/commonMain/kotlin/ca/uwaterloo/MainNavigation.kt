@@ -69,7 +69,10 @@ fun MainNavigation() {
             when (currentScreen) {
                 Screen.Home -> DashboardScreen(
                     onNavigateToExport = { currentScreen = Screen.Export },
-                    onNavigateToUpload = { currentScreen = Screen.Upload }
+                    onNavigateToUpload = { currentScreen = Screen.Upload },
+                    onNavigateToReports = { /* TODO: Navigate to Reports */ },
+                    onNavigateToTaxGuide = { /* TODO: Navigate to Tax Guide */ },
+                    onNavigateToSettings = { /* TODO: Navigate to Settings */ }
                 )
                 Screen.Export -> ExportDataScreen(
                     onBack = { currentScreen = Screen.Home }

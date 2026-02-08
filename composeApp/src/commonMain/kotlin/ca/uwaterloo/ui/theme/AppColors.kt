@@ -25,6 +25,8 @@ object AppColors {
     // Grays
     val Gray50 = Color(0xFFF9FAFB)
     val Gray100 = Color(0xFFF3F4F6)
+    val Gray200 = Color(0xFFE5E7EB)
+    val Gray300 = Color(0xFFD6D9DF)
     val Gray400 = Color(0xFF9CA3AF)
     val Gray500 = Color(0xFF6B7280)
     val Gray600 = Color(0xFF4B5563)

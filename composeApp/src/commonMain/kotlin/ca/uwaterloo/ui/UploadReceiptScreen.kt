@@ -1,6 +1,5 @@
 package ca.uwaterloo.ui
 
-import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -19,31 +18,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import ca.uwaterloo.ui.theme.AppColors
-import kotlinx.coroutines.delay
+import ca.uwaterloo.ui.viewmodel.ScannedReceipt
+import ca.uwaterloo.ui.viewmodel.UploadReceiptViewModel
+import ca.uwaterloo.ui.viewmodel.UploadState
 import kotlin.math.round
-
-// Scanned receipt data
-data class ScannedReceipt(
-    var merchant: String,
-    var amount: Double,
-    var date: String,
-    var category: String,
-    var creditCard: String,
-    val items: List<ReceiptItem>
-)
-
-data class ReceiptItem(
-    val name: String,
-    val price: Double
-)
-
-// Screen states
-private enum class UploadState {
-    Initial,
-    Scanning,
-    Scanned
-}
 
 // Helper function for formatting currency
 private fun formatCurrency(amount: Double): String {
@@ -57,30 +37,10 @@ private fun formatCurrency(amount: Double): String {
 @Composable
 fun UploadReceiptScreen(
     onBack: () -> Unit,
-    onSaveExpense: () -> Unit = {}
+    onSaveExpense: () -> Unit = {},
+    viewModel: UploadReceiptViewModel = viewModel()
 ) {
-    var uploadState by remember { mutableStateOf(UploadState.Initial) }
-    var scannedData by remember { mutableStateOf<ScannedReceipt?>(null) }
-
-    // Mock scanning process
-    LaunchedEffect(uploadState) {
-        if (uploadState == UploadState.Scanning) {
-            delay(2000) // Simulate AI processing
-            scannedData = ScannedReceipt(
-                merchant = "Canadian Tire",
-                amount = 157.89,
-                date = "2026-01-26",
-                category = "Business",
-                creditCard = "**** 4532",
-                items = listOf(
-                    ReceiptItem("Winter Tires", 139.99),
-                    ReceiptItem("Installation", 15.00),
-                    ReceiptItem("Tax", 2.90)
-                )
-            )
-            uploadState = UploadState.Scanned
-        }
-    }
+    val uiState by viewModel.uiState.collectAsState()
 
     Scaffold(
         topBar = {
@@ -107,26 +67,26 @@ fun UploadReceiptScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            when (uploadState) {
+            when (uiState.uploadState) {
                 UploadState.Initial -> {
                     InitialUploadContent(
-                        onCameraClick = { uploadState = UploadState.Scanning },
-                        onFileClick = { uploadState = UploadState.Scanning }
+                        onCameraClick = { viewModel.startScanning() },
+                        onFileClick = { viewModel.startScanning() }
                     )
                 }
                 UploadState.Scanning -> {
                     ScanningContent()
                 }
                 UploadState.Scanned -> {
-                    scannedData?.let { data ->
+                    uiState.scannedData?.let { data ->
                         ScannedContent(
                             data = data,
-                            onDataChange = { scannedData = it },
-                            onRescan = {
-                                scannedData = null
-                                uploadState = UploadState.Initial
-                            },
-                            onSave = onSaveExpense
+                            onDataChange = { viewModel.updateScannedData(it) },
+                            onRescan = { viewModel.rescan() },
+                            onSave = {
+                                viewModel.saveExpense()
+                                onSaveExpense()
+                            }
                         )
                     }
                 }
@@ -266,17 +226,6 @@ private fun InitialUploadContent(
 
 @Composable
 private fun ScanningContent() {
-    val infiniteTransition = rememberInfiniteTransition(label = "scanning")
-    val alpha by infiniteTransition.animateFloat(
-        initialValue = 0.3f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1000),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "pulse"
-    )
-
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
@@ -292,7 +241,7 @@ private fun ScanningContent() {
                 modifier = Modifier
                     .size(96.dp)
                     .clip(CircleShape)
-                    .background(AppColors.Blue100.copy(alpha = alpha)),
+                    .background(AppColors.Blue100),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(

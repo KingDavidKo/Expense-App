@@ -15,16 +15,20 @@ import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import ca.uwaterloo.ui.theme.AppColors
+import ca.uwaterloo.ui.viewmodel.DashboardViewModel
+import ca.uwaterloo.ui.viewmodel.Expense
 import kotlin.math.round
 
 // Helper function for formatting currency (KMP compatible)
@@ -35,37 +39,16 @@ private fun formatCurrency(amount: Double): String {
     return "$intPart.${decPart.toString().padStart(2, '0')}"
 }
 
-// Expense Data Class
-data class Expense(
-    val id: String,
-    val date: String,
-    val merchant: String,
-    val amount: Double,
-    val category: String,
-    val description: String
-)
-
-// Mock Data
-private val mockExpenses = listOf(
-    Expense("1", "2026-01-24", "Tim Hortons", 12.50, "Personal", "Coffee & Donuts"),
-    Expense("2", "2026-01-23", "Staples", 89.99, "Business", "Office Supplies"),
-    Expense("3", "2026-01-22", "Shell", 65.00, "Business", "Fuel"),
-    Expense("4", "2026-01-21", "Steam", 123.45, "Personal", "Game"),
-    Expense("5", "2026-01-20", "Amazon.ca", 45.99, "Business", "Tech Equipment")
-)
-
 @Composable
 fun DashboardScreen(
     onNavigateToExport: () -> Unit,
     onNavigateToUpload: () -> Unit,
     onNavigateToReports: () -> Unit = {},
     onNavigateToTaxGuide: () -> Unit = {},
-    onNavigateToSettings: () -> Unit = {}
+    onNavigateToSettings: () -> Unit = {},
+    viewModel: DashboardViewModel = viewModel()
 ) {
-    val expenses = mockExpenses
-    val totalExpenses = expenses.sumOf { it.amount }
-    val businessExpenses = expenses.filter { it.category == "Business" }.sumOf { it.amount }
-    val personalExpenses = expenses.filter { it.category == "Personal" }.sumOf { it.amount }
+    val uiState by viewModel.uiState.collectAsState()
 
     LazyColumn(
         modifier = Modifier
@@ -122,7 +105,7 @@ fun DashboardScreen(
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "$${formatCurrency(totalExpenses)}",
+                                text = "$${formatCurrency(uiState.totalExpenses)}",
                                 fontSize = 28.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -145,7 +128,7 @@ fun DashboardScreen(
 
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 16.dp),
-                        color = AppColors.Gray100
+                        color = AppColors.Gray200
                     )
 
                     Row(
@@ -170,7 +153,7 @@ fun DashboardScreen(
                             }
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "$${formatCurrency(businessExpenses)}",
+                                text = "$${formatCurrency(uiState.businessExpenses)}",
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -194,7 +177,7 @@ fun DashboardScreen(
                             }
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "$${formatCurrency(personalExpenses)}",
+                                text = "$${formatCurrency(uiState.personalExpenses)}",
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -308,7 +291,7 @@ fun DashboardScreen(
         }
 
         // Expense Items
-        items(expenses) { expense ->
+        items(uiState.expenses) { expense ->
             ExpenseCard(
                 expense = expense,
                 onClick = { /* Navigate to expense detail */ }
@@ -446,21 +429,6 @@ fun CategoryBadge(category: String) {
             fontSize = 12.sp,
             color = textColor,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-        )
-    }
-}
-
-// Preview Block
-@Preview(showBackground = true)
-@Composable
-fun DashboardScreenPreview() {
-    MaterialTheme {
-        DashboardScreen(
-            onNavigateToExport = {},
-            onNavigateToUpload = {},
-            onNavigateToReports = {},
-            onNavigateToTaxGuide = {},
-            onNavigateToSettings = {}
         )
     }
 }

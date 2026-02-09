@@ -11,56 +11,43 @@ import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import ca.uwaterloo.ui.theme.AppColors
+import ca.uwaterloo.ui.viewmodel.ExportDataViewModel
+import ca.uwaterloo.ui.viewmodel.TaxLine
 
-// Tax Line Data Class
-data class TaxLine(
-    val lineNumber: String,
-    val title: String,
-    val amount: String,
-    val receiptCount: Int
-)
-// For some reason required to use TopAppBar
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ExportDataScreen(onBack: () -> Unit) {
-    // Sample Tax Lines
-    val taxLines = listOf(
-        TaxLine("8521", "Motor vehicle expenses", "$2450.00", 12),
-        TaxLine("8810", "Business-use-of-home", "$1800.00", 6),
-        TaxLine("33099", "Medical expenses", "$750.00", 5),
-        TaxLine("34900", "Donations", "$500.00", 3),
-        TaxLine("9270", "Office expenses", "$1200.00", 8)
-    )
+fun ExportDataScreen(
+    onBack: () -> Unit,
+    viewModel: ExportDataViewModel = viewModel()
+) {
+    val uiState by viewModel.uiState.collectAsState()
 
     Scaffold(
-        // Top row with back button and header
         topBar = {
             TopAppBar(
                 title = {
-                    Column {
-                        Text("Export Data", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                    }
+                    Text("Export Data", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White)
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = Color.White)
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFF2563EB)),
-                // Added this so there isn't such a massive gap at the top. Might delete
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = AppColors.Blue600),
                 windowInsets = WindowInsets(0.dp)
             )
         }
-    ) {
-        // Part of scaffold requirements
-        paddingValues ->
+    ) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -72,18 +59,26 @@ fun ExportDataScreen(onBack: () -> Unit) {
                 contentPadding = PaddingValues(vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // TODO: Decide whether to have the deductible + date scroll too
                 // Total Deductible Card
                 item {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(containerColor = Color.White),
-                        border = BorderStroke(1.dp, Color(0xFFE5E7EB)),
+                        border = BorderStroke(1.dp, AppColors.BorderLight),
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
-                            Text("Total Deductible", fontSize = 14.sp, color = Color.Gray)
-                            Text("$6700.00", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Color(0xFF16A34A))
-                            Text("From 34 receipts", fontSize = 12.sp, color = Color.Gray)
+                            Text("Total Deductible", fontSize = 14.sp, color = AppColors.Gray500)
+                            Text(
+                                uiState.totalDeductible,
+                                fontSize = 28.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = AppColors.Green600
+                            )
+                            Text(
+                                "From ${uiState.totalReceipts} receipts",
+                                fontSize = 12.sp,
+                                color = AppColors.Gray500
+                            )
                         }
                     }
                 }
@@ -96,9 +91,9 @@ fun ExportDataScreen(onBack: () -> Unit) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        DateBox("01/01/2025")
-                        Text("to", fontSize = 14.sp, color = Color.Gray)
-                        DateBox("12/31/2025")
+                        DateBox(uiState.startDate)
+                        Text("to", fontSize = 14.sp, color = AppColors.Gray500)
+                        DateBox(uiState.endDate)
                     }
                 }
 
@@ -107,18 +102,23 @@ fun ExportDataScreen(onBack: () -> Unit) {
                 }
 
                 // Tax Line Items
-                items(taxLines) { line ->
+                items(uiState.taxLines) { line ->
                     TaxLineCard(line)
                 }
             }
 
             // Export CSV and PDF Buttons
-            Column(modifier = Modifier.padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                modifier = Modifier.padding(vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 // Export CSV Button
                 Button(
-                    onClick = { /* Export CSV */ },
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2563EB)),
+                    onClick = { viewModel.exportCsv() },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = AppColors.Blue600),
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Icon(Icons.Default.Download, null, modifier = Modifier.size(18.dp))
@@ -128,14 +128,16 @@ fun ExportDataScreen(onBack: () -> Unit) {
 
                 // Export PDF button
                 OutlinedButton(
-                    onClick = { /* Export PDF */ },
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                    border = BorderStroke(1.dp, Color(0xFF2563EB)),
+                    onClick = { viewModel.exportPdf() },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp),
+                    border = BorderStroke(1.dp, AppColors.Blue600),
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Icon(Icons.Default.Download, null, tint = Color(0xFF2563EB), modifier = Modifier.size(18.dp))
+                    Icon(Icons.Default.Download, null, tint = AppColors.Blue600, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Export PDF Summary", color = Color(0xFF2563EB), fontWeight = FontWeight.SemiBold)
+                    Text("Export PDF Summary", color = AppColors.Blue600, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -148,22 +150,30 @@ fun TaxLineCard(line: TaxLine) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        border = BorderStroke(1.dp, Color(0xFFF3F4F6)),
+        border = BorderStroke(1.dp, AppColors.Gray100),
         shape = RoundedCornerShape(12.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Column {
                     Text("Line ${line.lineNumber}", fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                    Text(line.title, fontSize = 12.sp, color = Color.Gray)
+                    Text(line.title, fontSize = 12.sp, color = AppColors.Gray500)
                 }
-                Text(line.amount, fontWeight = FontWeight.Bold, color = Color(0xFF16A34A))
+                Text(line.amount, fontWeight = FontWeight.Bold, color = AppColors.Green600)
             }
-            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), thickness = 0.5.dp, color = Color(0xFFF3F4F6))
+            HorizontalDivider(
+                modifier = Modifier.padding(vertical = 12.dp),
+                thickness = 0.5.dp,
+                color = AppColors.Gray100
+            )
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Surface(Modifier.size(6.dp), shape = RoundedCornerShape(3.dp), color = Color(0xFF3B82F6)) {}
+                Surface(
+                    Modifier.size(6.dp),
+                    shape = RoundedCornerShape(3.dp),
+                    color = AppColors.Blue600
+                ) {}
                 Spacer(Modifier.width(8.dp))
-                Text("${line.receiptCount} receipts aggregated", fontSize = 12.sp, color = Color.Gray)
+                Text("${line.receiptCount} receipts aggregated", fontSize = 12.sp, color = AppColors.Gray500)
             }
         }
     }
@@ -173,22 +183,17 @@ fun TaxLineCard(line: TaxLine) {
 @Composable
 fun DateBox(date: String) {
     Surface(
-        border = BorderStroke(1.dp, Color(0xFFE5E7EB)),
+        border = BorderStroke(1.dp, AppColors.BorderLight),
         shape = RoundedCornerShape(8.dp),
         color = Color.White
     ) {
-        Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.padding(12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Text(date, fontSize = 14.sp, color = Color.Black)
-            Icon(Icons.Default.CalendarMonth, null, modifier = Modifier.size(18.dp), tint = Color.Gray)
+            Icon(Icons.Default.CalendarMonth, null, modifier = Modifier.size(18.dp), tint = AppColors.Gray500)
         }
-    }
-}
-
-// Preview Block
-@Preview
-@Composable
-fun ExportDataScreenPreview() {
-    MaterialTheme {
-        ExportDataScreen(onBack = {})
     }
 }

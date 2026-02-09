@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import ca.uwaterloo.ui.DashboardScreen
 import ca.uwaterloo.ui.ExportDataScreen
+import ca.uwaterloo.ui.UploadReceiptScreen
 
 // Tabs
 enum class Screen {
@@ -30,8 +31,8 @@ fun MainNavigation() {
 
     Scaffold(
         bottomBar = {
-            // Only show bottom bar on the 4 main tabs
-            if (currentScreen != Screen.Export) {
+            // Only show bottom bar on the main tabs (not on sub-pages)
+            if (currentScreen != Screen.Export && currentScreen != Screen.Upload) {
                 NavigationBar(
                     containerColor = Color.White
                 ) {
@@ -69,12 +70,18 @@ fun MainNavigation() {
             when (currentScreen) {
                 Screen.Home -> DashboardScreen(
                     onNavigateToExport = { currentScreen = Screen.Export },
-                    onNavigateToUpload = { currentScreen = Screen.Upload }
+                    onNavigateToUpload = { currentScreen = Screen.Upload },
+                    onNavigateToReports = { /* TODO: Navigate to Reports */ },
+                    onNavigateToTaxGuide = { /* TODO: Navigate to Tax Guide */ },
+                    onNavigateToSettings = { /* TODO: Navigate to Settings */ }
                 )
                 Screen.Export -> ExportDataScreen(
                     onBack = { currentScreen = Screen.Home }
                 )
-                Screen.Upload -> PlaceholderScreen("Upload Receipts")
+                Screen.Upload -> UploadReceiptScreen(
+                    onBack = { currentScreen = Screen.Home },
+                    onSaveExpense = { currentScreen = Screen.Home }
+                )
                 Screen.Categories -> PlaceholderScreen("Categories")
                 Screen.Budget -> PlaceholderScreen("Budget Planner")
             }

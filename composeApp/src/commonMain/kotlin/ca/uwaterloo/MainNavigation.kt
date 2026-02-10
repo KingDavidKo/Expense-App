@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import ca.uwaterloo.ui.DashboardScreen
 import ca.uwaterloo.ui.ExportDataScreen
+import ca.uwaterloo.ui.BudgetPlannerScreen
 
 // Tabs
 enum class Screen {
@@ -76,7 +77,7 @@ fun MainNavigation() {
                 )
                 Screen.Upload -> PlaceholderScreen("Upload Receipts")
                 Screen.Categories -> PlaceholderScreen("Categories")
-                Screen.Budget -> PlaceholderScreen("Budget Planner")
+                Screen.Budget -> BudgetPlannerScreen()
             }
         }
     }

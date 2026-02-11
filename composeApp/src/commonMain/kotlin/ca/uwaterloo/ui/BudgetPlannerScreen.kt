@@ -1,0 +1,490 @@
+package ca.uwaterloo.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import ca.uwaterloo.ui.theme.AppColors
+import ca.uwaterloo.ui.viewmodel.Budget
+import ca.uwaterloo.ui.viewmodel.BudgetPlannerViewModel
+import kotlin.math.abs
+import kotlin.math.min
+import kotlin.math.round
+
+// currency formatting helper function
+private fun formatCurrency(amount: Double): String {
+    val rounded = round(amount * 100) / 100
+    val intPart = rounded.toLong()
+    val decPart = ((rounded - intPart) * 100).toInt()
+    return "$intPart.${decPart.toString().padStart(2, '0')}" // rounds a double to 2 dec. places
+}
+
+data class BudgetStatus( // budget status model
+    val status: String,
+    val color: Color
+)
+
+@Composable
+fun BudgetPlannerScreen(
+    viewModel: BudgetPlannerViewModel = remember { BudgetPlannerViewModel() }
+) {
+    var showAddBudget by remember { mutableStateOf(false) }
+    val uiState by viewModel.uiState.collectAsState()
+
+    LazyColumn( // layout container
+        modifier = Modifier
+            .fillMaxSize()
+            .background(AppColors.Gray50)
+    ) {
+        // header
+        item {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        Brush.linearGradient( // creates a gradient background
+                            colors = listOf(
+                                AppColors.Purple600,
+                                AppColors.Purple800
+                            )
+                        )
+                    )
+                    .padding(start = 24.dp, end = 24.dp, top = 48.dp, bottom = 24.dp)
+            ) {
+                Column {
+                    Text(
+                        text = "Budget Tracker",
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "Monitor your spending limits",
+                        fontSize = 14.sp,
+                        color = AppColors.Purple100
+                    )
+                }
+            }
+        }
+        // budget card (overlapping header)
+        item {
+            Card(
+                modifier = Modifier // overlaoping with the header for visual effects
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .offset(y = (-24).dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column {
+                            Text(
+                                text = "Total Budget",
+                                fontSize = 12.sp,
+                                color = AppColors.Gray500
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "$${formatCurrency(uiState.totalBudget)}",
+                                fontSize = 30.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(
+                                text = "Spent",
+                                fontSize = 12.sp,
+                                color = AppColors.Gray500
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "$${formatCurrency(uiState.totalSpent)}",
+                                fontSize = 30.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = AppColors.Purple600
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    // custom progress bar
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(12.dp)
+                            .background(
+                                color = AppColors.Purple100,
+                                shape = RoundedCornerShape(6.dp)
+                            )
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth((uiState.overallPercentage / 100).toFloat())
+                                .fillMaxHeight()
+                                .background(
+                                    color = AppColors.Purple600,
+                                    shape = RoundedCornerShape(6.dp)
+                                )
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = "${uiState.overallPercentage.toInt()}% used",
+                            fontSize = 12.sp,
+                            color = AppColors.Gray600
+                        )
+                        Text(
+                            text = "$${formatCurrency(uiState.totalBudget - uiState.totalSpent)} remaining",
+                            fontSize = 12.sp,
+                            color = AppColors.Gray600
+                        )
+                    }
+                }
+            }
+        }
+        // custom budget button
+        item {
+            Button(
+                onClick = { showAddBudget = !showAddBudget },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .height(48.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = AppColors.Purple600
+                ),
+                shape = RoundedCornerShape(8.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Create New Budget", fontWeight = FontWeight.Medium)
+            }
+        }
+
+        // budget categories header
+        item {
+            Text(
+                text = "Budget Categories",
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)
+            )
+        }
+        //  Iterates over all budget categories
+        //
+        //Renders one card per category
+        items(uiState.budgets) { budget ->
+            BudgetCategoryCard(budget)
+        }
+
+        // Insights Card
+        item {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = AppColors.Blue50
+                ),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "💡 Budget Insights",
+                        fontWeight = FontWeight.Medium
+                    )
+
+                    InsightRow(
+                        bullet = "✓",
+                        bulletColor = AppColors.Green600,
+                        text = "You're ${((uiState.totalBudget - uiState.totalSpent) / uiState.totalBudget * 100).toInt()}% under your total budget - nicely done!"
+                    )
+
+                    InsightRow(
+                        bullet = "•",
+                        bulletColor = AppColors.Blue600,
+                        text = "Business expenses are on track for tax deductions"
+                    )
+
+                    InsightRow(
+                        bullet = "•",
+                        bulletColor = AppColors.Purple600,
+                        text = "Consider setting aside $${formatCurrency((uiState.totalBudget - uiState.totalSpent) * 0.3)} CAD for your 2026 tax year"
+                    )
+                }
+            }
+        }
+
+        // YTD summary
+        item {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp)
+                ) {
+                    Text(
+                        text = "Year-to-Date Summary",
+                        fontWeight = FontWeight.Medium
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        SummaryItem(
+                            label = "Total Expenses",
+                            value = "$${formatCurrency(uiState.ytdTotalExpenses)}",
+                            modifier = Modifier.weight(1f)
+                        )
+                        SummaryItem(
+                            label = "Business Exp.",
+                            value = "$${formatCurrency(uiState.ytdBusinessExpenses)}",
+                            valueColor = AppColors.Green600,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        SummaryItem(
+                            label = "Tax Savings",
+                            value = "$${formatCurrency(uiState.ytdTaxSavings)}",
+                            valueColor = AppColors.Blue600,
+                            modifier = Modifier.weight(1f)
+                        )
+                        SummaryItem(
+                            label = "Avg/Month",
+                            value = "$${formatCurrency(uiState.ytdAvgPerMonth)}",
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+            }
+        }
+
+        //bottom spacing for navigation bar
+        item {
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+    }
+}
+
+@Composable
+fun BudgetCategoryCard(budget: Budget) {
+    val percentage = (budget.spent / budget.limit) * 100
+    val budgetStatus = getBudgetStatus(budget.spent, budget.limit)
+    val remaining = budget.limit - budget.spent
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        shape = RoundedCornerShape(12.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = budget.name,
+                        fontWeight = FontWeight.Medium
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = budget.period,
+                        fontSize = 12.sp,
+                        color = AppColors.Gray500
+                    )
+                }
+
+                when (budgetStatus.status) { // status icon logic, shows visual feedback based on budget health
+                    "exceeded" -> Icon(
+                        imageVector = Icons.Default.Warning,
+                        contentDescription = null,
+                        tint = AppColors.Red600,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    "good" -> Icon(
+                        imageVector = Icons.Default.CheckCircle,
+                        contentDescription = null,
+                        tint = AppColors.Green600,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = "$${formatCurrency(budget.spent)} of $${formatCurrency(budget.limit)}",
+                    fontSize = 12.sp,
+                    color = AppColors.Gray500
+                )
+                Text(
+                    text = "${percentage.toInt()}%",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = budgetStatus.color
+                )
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Custom progress bar
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(8.dp)
+                    .background(
+                        color = budgetStatus.color.copy(alpha = 0.2f),
+                        shape = RoundedCornerShape(4.dp)
+                    )
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(min(percentage / 100, 1.0).toFloat())
+                        .fillMaxHeight()
+                        .background(
+                            color = budgetStatus.color,
+                            shape = RoundedCornerShape(4.dp)
+                        )
+                )
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) { // Remaining vs over-budget message
+                if (remaining > 0) {
+                    Icon(
+                        imageVector = Icons.Default.TrendingDown,
+                        contentDescription = null,
+                        tint = AppColors.Green600,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "$${formatCurrency(remaining)} remaining",
+                        fontSize = 12.sp,
+                        color = AppColors.Gray600
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Default.TrendingUp,
+                        contentDescription = null,
+                        tint = AppColors.Red600,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "$${formatCurrency(abs(remaining))} over budget",
+                        fontSize = 12.sp,
+                        color = AppColors.Red600
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun InsightRow(bullet: String, bulletColor: Color, text: String) {
+    Row( // for consistent bullet formating
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(
+            text = bullet,
+            color = bulletColor,
+            modifier = Modifier.padding(top = 2.dp)
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = text,
+            fontSize = 14.sp,
+            color = AppColors.Gray700
+        )
+    }
+}
+
+@Composable
+fun SummaryItem(
+    label: String,
+    value: String,
+    valueColor: Color = Color.Black,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier) {
+        Text(
+            text = label,
+            fontSize = 12.sp,
+            color = AppColors.Gray500
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = value,
+            fontSize = 20.sp,
+            color = valueColor
+        )
+    }
+}
+
+fun getBudgetStatus(spent: Double, limit: Double): BudgetStatus {
+    // budget status logic for centralizing business logic and produces clean UI code
+    val percentage = (spent / limit) * 100
+    return when {
+        percentage >= 100 -> BudgetStatus("exceeded", AppColors.Red600)
+        percentage >= 80 -> BudgetStatus("warning", AppColors.Orange600)
+        else -> BudgetStatus("good", AppColors.Green600)
+    }
+}

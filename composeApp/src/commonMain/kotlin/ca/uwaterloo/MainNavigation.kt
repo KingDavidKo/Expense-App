@@ -8,6 +8,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.PieChart
 import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material3.*
+import ca.uwaterloo.ui.BudgetPlannerScreen
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -83,7 +84,7 @@ fun MainNavigation() {
                     onSaveExpense = { currentScreen = Screen.Home }
                 )
                 Screen.Categories -> PlaceholderScreen("Categories")
-                Screen.Budget -> PlaceholderScreen("Budget Planner")
+                Screen.Budget -> BudgetPlannerScreen()
             }
         }
     }

@@ -7,6 +7,12 @@ object AppColors {
     val Blue600 = Color(0xFF2563EB)
     val Blue800 = Color(0xFF1E40AF)
     val Blue100 = Color(0xFFDBEAFE)
+    val Blue50 = Color(0xFFEFF6FF)
+
+    // Purple
+    val Purple600 = Color(0xFF9333EA)
+    val Purple800 = Color(0xFF6B21A8)
+    val Purple100 = Color(0xFFE9D5FF)
 
     // Green
     val Green600 = Color(0xFF16A34A)
@@ -17,6 +23,9 @@ object AppColors {
     val Orange600 = Color(0xFFEA580C)
     val Orange700 = Color(0xFFC2410C)
     val Orange100 = Color(0xFFFFEDD5)
+
+    // Red
+    val Red600 = Color(0xFFEF4444)
 
     // Indigo
     val Indigo600 = Color(0xFF4F46E5)

@@ -212,54 +212,50 @@ fun DashboardScreen(
             }
         }
 
-        // Quick Links Grid (2x2)
+        // Export Button
         item {
-            Column(
+            Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                    .padding(horizontal = 16.dp, vertical = 16.dp)
+                    .clickable(onClick = onNavigateToExport),
+                shape = RoundedCornerShape(12.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    QuickLinkButton(
-                        icon = Icons.Default.BarChart,
-                        label = "Reports",
-                        iconBackgroundColor = AppColors.Indigo100,
-                        iconTint = AppColors.Indigo600,
-                        onClick = onNavigateToReports,
-                        modifier = Modifier.weight(1f)
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(AppColors.Blue100),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Download,
+                            contentDescription = null,
+                            tint = AppColors.Blue600,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(
+                        text = "Export",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = AppColors.Gray700
                     )
-                    QuickLinkButton(
-                        icon = Icons.AutoMirrored.Filled.MenuBook,
-                        label = "Tax Guide",
-                        iconBackgroundColor = AppColors.Green100,
-                        iconTint = AppColors.Green600,
-                        onClick = onNavigateToTaxGuide,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    QuickLinkButton(
-                        icon = Icons.Default.Download,
-                        label = "Export",
-                        iconBackgroundColor = AppColors.Blue100,
-                        iconTint = AppColors.Blue600,
-                        onClick = onNavigateToExport,
-                        modifier = Modifier.weight(1f)
-                    )
-                    QuickLinkButton(
-                        icon = Icons.Default.Settings,
-                        label = "Settings",
-                        iconBackgroundColor = AppColors.Gray100,
-                        iconTint = AppColors.Gray600,
-                        onClick = onNavigateToSettings,
-                        modifier = Modifier.weight(1f)
+                    Spacer(modifier = Modifier.weight(1f))
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = AppColors.Gray400,
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }
@@ -404,12 +400,6 @@ fun ExpenseCard(
                     CategoryBadge(category = expense.category)
                 }
                 Spacer(modifier = Modifier.width(8.dp))
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = null,
-                    tint = AppColors.Gray400,
-                    modifier = Modifier.size(20.dp)
-                )
             }
         }
     }

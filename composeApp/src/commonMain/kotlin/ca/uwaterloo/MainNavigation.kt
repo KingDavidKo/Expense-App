@@ -13,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import ca.uwaterloo.ui.CreateBudgetScreen
 import ca.uwaterloo.ui.DashboardScreen
 import ca.uwaterloo.ui.ExportDataScreen
 import ca.uwaterloo.ui.UploadReceiptScreen
@@ -25,7 +26,8 @@ enum class Screen {
     Upload,
     Categories,
     Budget,
-    Export // Sub-page
+    Export, // Sub-page
+    CreateBudget // Sub-page
 }
 
 @Composable
@@ -35,7 +37,7 @@ fun MainNavigation() {
     Scaffold(
         bottomBar = {
             // Only show bottom bar on the main tabs (not on sub-pages)
-            if (currentScreen != Screen.Export && currentScreen != Screen.Upload) {
+            if (currentScreen != Screen.Export && currentScreen != Screen.Upload && currentScreen != Screen.CreateBudget) {
                 NavigationBar(
                     containerColor = Color.White
                 ) {
@@ -86,7 +88,13 @@ fun MainNavigation() {
                     onSaveExpense = { currentScreen = Screen.Home }
                 )
                 Screen.Categories -> CategoriesScreen()
-                Screen.Budget -> BudgetPlannerScreen()
+                Screen.Budget -> BudgetPlannerScreen(
+                    onNavigateToCreateBudget = { currentScreen = Screen.CreateBudget }
+                )
+                Screen.CreateBudget -> CreateBudgetScreen(
+                    onBack = { currentScreen = Screen.Budget },
+                    onBudgetCreated = { currentScreen = Screen.Budget }
+                )
             }
         }
     }

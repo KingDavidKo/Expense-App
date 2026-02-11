@@ -16,6 +16,8 @@ import androidx.compose.ui.unit.dp
 import ca.uwaterloo.ui.DashboardScreen
 import ca.uwaterloo.ui.ExportDataScreen
 import ca.uwaterloo.ui.UploadReceiptScreen
+import ca.uwaterloo.ui.CategoriesScreen
+
 
 // Tabs
 enum class Screen {
@@ -83,7 +85,7 @@ fun MainNavigation() {
                     onBack = { currentScreen = Screen.Home },
                     onSaveExpense = { currentScreen = Screen.Home }
                 )
-                Screen.Categories -> PlaceholderScreen("Categories")
+                Screen.Categories -> CategoriesScreen()
                 Screen.Budget -> BudgetPlannerScreen()
             }
         }

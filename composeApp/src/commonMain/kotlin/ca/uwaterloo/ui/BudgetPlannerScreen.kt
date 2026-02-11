@@ -40,9 +40,9 @@ data class BudgetStatus( // budget status model
 
 @Composable
 fun BudgetPlannerScreen(
+    onNavigateToCreateBudget: () -> Unit = {},
     viewModel: BudgetPlannerViewModel = remember { BudgetPlannerViewModel() }
 ) {
-    var showAddBudget by remember { mutableStateOf(false) }
     val uiState by viewModel.uiState.collectAsState()
 
     LazyColumn( // layout container
@@ -173,7 +173,7 @@ fun BudgetPlannerScreen(
         // custom budget button
         item {
             Button(
-                onClick = { showAddBudget = !showAddBudget },
+                onClick = onNavigateToCreateBudget,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
@@ -405,7 +405,7 @@ fun BudgetCategoryCard(budget: Budget) {
             Spacer(modifier = Modifier.height(8.dp))
             Row(
                 verticalAlignment = Alignment.CenterVertically
-            ) { // Remaining vs over-budget message
+            ) { // remaining vs over-budget message
                 if (remaining > 0) {
                     Icon(
                         imageVector = Icons.Default.TrendingDown,
@@ -464,7 +464,7 @@ fun SummaryItem(
     valueColor: Color = Color.Black,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier = modifier) {
+    Column(modifier = modifier) { // modify heigh and size
         Text(
             text = label,
             fontSize = 12.sp,

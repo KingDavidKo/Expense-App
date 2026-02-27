@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ca.uwaterloo.ui.theme.AppColors
 import ca.uwaterloo.ui.viewmodel.ExportDataViewModel
-import ca.uwaterloo.ui.viewmodel.TaxLine
+import ca.uwaterloo.domain.TaxLine
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -159,7 +159,8 @@ fun TaxLineCard(line: TaxLine) {
                     Text("Line ${line.lineNumber}", fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     Text(line.title, fontSize = 12.sp, color = AppColors.Gray500)
                 }
-                Text(line.amount, fontWeight = FontWeight.Bold, color = AppColors.Green600)
+                val displayAmount = "$${line.amount}"
+                Text(displayAmount, fontWeight = FontWeight.Bold, color = AppColors.Green600)
             }
             HorizontalDivider(
                 modifier = Modifier.padding(vertical = 12.dp),

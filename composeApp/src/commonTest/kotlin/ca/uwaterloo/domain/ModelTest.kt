@@ -1,0 +1,46 @@
+package ca.uwaterloo.domain
+
+import ca.uwaterloo.data.MockTaxRepository
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+class ModelTest {
+    @Test
+    fun totalDeductibleCalculationTest () {
+        val model = Model(MockTaxRepository())
+        model.loadTaxData()
+
+        val total = model.getTotalDeductible()
+        assertEquals(6700.00, total)
+    }
+
+    @Test
+    fun totalReceiptCountTest() {
+        val model = Model(MockTaxRepository())
+        model.loadTaxData()
+
+        assertEquals(34, model.getTotalReceiptCount())
+    }
+
+    @Test
+    fun observerNotificationTest() {
+        val model = Model(MockTaxRepository())
+
+        var wasNotified = false
+
+        model.addObserver { wasNotified = true }
+        model.loadTaxData()
+        assertTrue { wasNotified }
+    }
+
+    @Test
+    fun outputCSVTest() {
+        val model = Model(MockTaxRepository())
+        model.loadTaxData()
+        val csv = model.generateCSVData()
+
+        assertTrue(csv.contains("Line Number"))
+        assertTrue(csv.contains("8521"))
+    }
+}

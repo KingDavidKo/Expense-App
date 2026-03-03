@@ -1,11 +1,13 @@
 package ca.uwaterloo.domain
 
 import ca.uwaterloo.data.MockExpenseRepository
+import ca.uwaterloo.data.MockReceiptRepository
 import ca.uwaterloo.data.MockTaxRepository
 
 class Model(
     private val taxRepository: TaxRepository = MockTaxRepository(),
-    private val expenseRepository: ExpenseRepository = MockExpenseRepository()
+    private val expenseRepository: ExpenseRepository = MockExpenseRepository(),
+    private val receiptRepository: ReceiptRepository = MockReceiptRepository()
     // Add your stuff here guys
 ) {
     private var _taxLines: List<TaxLine> = emptyList()
@@ -13,6 +15,9 @@ class Model(
 
     private var _expenses: List<Expense> = emptyList()
     val expenses: List<Expense> get() = _expenses
+
+    private var _scannedReceipt: ScannedReceipt? = null
+    val scannedReceipt: ScannedReceipt? get() = _scannedReceipt
     // Add your stuff here guys
 
     private val observers = mutableListOf<() -> Unit>()
@@ -68,7 +73,6 @@ class Model(
         return table
     }
 
-    // Add the functions you need guys to handle the data
     fun loadExpenses() {
         _expenses = expenseRepository.getExpenses()
         notifyObservers()
@@ -84,5 +88,11 @@ class Model(
 
     fun getPersonalExpenses(): Double {
         return _expenses.filter { it.category == "Personal" }.sumOf { it.amount }
+    }
+
+    // Add the functions you need guys to handle the data
+    fun loadScannedReceipt() {
+        _scannedReceipt = receiptRepository.getScannedReceipt()
+        notifyObservers()
     }
 }

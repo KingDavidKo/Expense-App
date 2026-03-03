@@ -67,7 +67,28 @@ The team worked on creating budget feature and made sure everything was displayi
 Devin and Amanbir did some last minute checks of issues and made sure everything was approved 
 and there were no merge conflicts
 
+Feb 23
+Agenda: Delgating tasks for sprint 2
+Present: all 
+The team had a meeting to discuss task delegation and the exact features each memeber is assigned to work on. 
+Following best practices as discussed in class, the team decides to write unit and integration tests first before 
+implementing any features. 
 
+Feb 25
+Agenda: resolving tests in implementation
+Present: all 
+Follwoing last meeting, it was decided that Devin will work on createbudget and budgetview UI pages, 
+David will work on tax line and tax repository UI
+Amanbir will work on categories and uploading reciepts
+Marco will work on dashboards and export data UI
+
+Feb 25
+Agenda: addressing deadblocks in feature impelementations
+Present: all
+
+Mar 2
+Agenda: clearing merge conflicts and code logic flaws
+Present: all 
 
 
 

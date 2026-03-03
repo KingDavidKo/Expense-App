@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ca.uwaterloo.ui.theme.AppColors
 import ca.uwaterloo.ui.viewmodel.DashboardViewModel
-import ca.uwaterloo.ui.viewmodel.Expense
+import ca.uwaterloo.domain.Expense
 import kotlin.math.round
 
 // Helper function for formatting currency (KMP compatible)

@@ -23,7 +23,7 @@ class Model (
     //Add the functions you need guys to handle the data
     fun loadTaxData() {
         _taxLines = taxRepository.getTaxLines()
-        notifyObservers();
+        notifyObservers()
     }
 
     fun getTotalDeductible(): Double {

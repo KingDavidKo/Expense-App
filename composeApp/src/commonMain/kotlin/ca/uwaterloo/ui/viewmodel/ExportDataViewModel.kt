@@ -1,17 +1,11 @@
 package ca.uwaterloo.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
+import ca.uwaterloo.domain.Model
+import ca.uwaterloo.domain.TaxLine
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-
-// Tax Line Data Class
-data class TaxLine(
-    val lineNumber: String,
-    val title: String,
-    val amount: String,
-    val receiptCount: Int
-)
 
 // UI State for Export Data
 data class ExportDataUiState(
@@ -22,33 +16,24 @@ data class ExportDataUiState(
     val endDate: String = "12/31/2025"
 )
 
-class ExportDataViewModel : ViewModel() {
+class ExportDataViewModel (
+    private val model: Model = Model()
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ExportDataUiState())
     val uiState: StateFlow<ExportDataUiState> = _uiState.asStateFlow()
 
     init {
-        loadMockData()
+        model.addObserver { updateUiState() }
+        model.loadTaxData()
     }
 
-    private fun loadMockData() {
-        // Hard-coded test data
-        val mockTaxLines = listOf(
-            TaxLine("8521", "Motor vehicle expenses", "$2450.00", 12),
-            TaxLine("8810", "Business-use-of-home", "$1800.00", 6),
-            TaxLine("33099", "Medical expenses", "$750.00", 5),
-            TaxLine("34900", "Donations", "$500.00", 3),
-            TaxLine("9270", "Office expenses", "$1200.00", 8)
-        )
-
-        val totalReceipts = mockTaxLines.sumOf { it.receiptCount }
-
-        _uiState.value = ExportDataUiState(
-            taxLines = mockTaxLines,
-            totalDeductible = "$6700.00",
-            totalReceipts = totalReceipts,
-            startDate = "01/01/2025",
-            endDate = "12/31/2025"
+    private fun updateUiState() {
+        // Load in data from Model
+        _uiState.value = _uiState.value.copy(
+            taxLines = model.taxLines,
+            totalDeductible = "$${model.getTotalDeductible()}",
+            totalReceipts = model.getTotalReceiptCount()
         )
     }
 
@@ -61,9 +46,13 @@ class ExportDataViewModel : ViewModel() {
 
     fun exportCsv() {
         // TODO: Implement CSV export
+        val csvContent = model.generateCSVData()
+        println("CSV Button Pressed")
     }
 
     fun exportPdf() {
         // TODO: Implement PDF export
+        val pdfContent = model.generatePDFData()
+        println("PDF Button Pressed")
     }
 }

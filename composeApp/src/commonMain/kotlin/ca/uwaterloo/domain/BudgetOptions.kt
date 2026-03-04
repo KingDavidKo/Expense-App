@@ -10,4 +10,4 @@ data class BudgetCategoryOption(
 data class BudgetPeriodOption(
     val id: String,
     val label: String
-)
+) // budget period and budget categories are separated fo better dependency management

@@ -36,7 +36,7 @@ data class BudgetStatus( // budget status model
     val status: String,
     val color: Color
 )
-
+// UI and domain
 @Composable
 fun BudgetPlannerScreen(
     onNavigateToCreateBudget: () -> Unit = {},

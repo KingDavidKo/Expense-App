@@ -5,4 +5,4 @@ interface BudgetRepository {
     fun saveBudget(budget: Budget)
     fun getAvailablePeriods(): List<BudgetPeriodOption>
     fun getAvailableCategories(): List<BudgetCategoryOption>
-}
+} // functions for extracting current budget and setting budget plans

@@ -28,7 +28,7 @@ class Model(
 
     private var _categories: List<Category> = emptyList()
     val categories: List<Category> get() = _categories
-    // Add your stuff here guys
+    // tax lines and categories
 
     private val observers = mutableListOf<() -> Unit>()
 
@@ -123,7 +123,7 @@ class Model(
         }
         return total
     }
-
+   // setting current budget spent and limiting the total budget spent to fix sprint 1's feedback
     fun getTotalBudgetSpent(): Double {
         var total = 0.0
         for (budget in _budgets) {

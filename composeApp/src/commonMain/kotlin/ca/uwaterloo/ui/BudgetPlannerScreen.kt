@@ -17,9 +17,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import ca.uwaterloo.ui.theme.AppColors
-import ca.uwaterloo.ui.viewmodel.Budget
+import ca.uwaterloo.domain.Budget
 import ca.uwaterloo.ui.viewmodel.BudgetPlannerViewModel
 import kotlin.math.abs
 import kotlin.math.min
@@ -37,11 +36,11 @@ data class BudgetStatus( // budget status model
     val status: String,
     val color: Color
 )
-
+// UI and domain
 @Composable
 fun BudgetPlannerScreen(
     onNavigateToCreateBudget: () -> Unit = {},
-    viewModel: BudgetPlannerViewModel = remember { BudgetPlannerViewModel() }
+    viewModel: BudgetPlannerViewModel
 ) {
     val uiState by viewModel.uiState.collectAsState()
 

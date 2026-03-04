@@ -4,9 +4,11 @@ import ca.uwaterloo.data.MockCategoryRepository
 import ca.uwaterloo.data.MockExpenseRepository
 import ca.uwaterloo.data.MockReceiptRepository
 import ca.uwaterloo.data.MockTaxRepository
+import ca.uwaterloo.data.MockBudgetRepository
 
 class Model(
     private val taxRepository: TaxRepository = MockTaxRepository(),
+    private val budgetRepository: BudgetRepository = MockBudgetRepository(),
     private val expenseRepository: ExpenseRepository = MockExpenseRepository(),
     private val receiptRepository: ReceiptRepository = MockReceiptRepository(),
     private val categoryRepository: CategoryRepository = MockCategoryRepository()
@@ -18,12 +20,15 @@ class Model(
     private var _expenses: List<Expense> = emptyList()
     val expenses: List<Expense> get() = _expenses
 
+    private var _budgets: List<Budget> = emptyList()
+    val budgets: List<Budget> get() = _budgets
+
     private var _scannedReceipt: ScannedReceipt? = null
     val scannedReceipt: ScannedReceipt? get() = _scannedReceipt
 
     private var _categories: List<Category> = emptyList()
     val categories: List<Category> get() = _categories
-    // Add your stuff here guys
+    // tax lines and categories
 
     private val observers = mutableListOf<() -> Unit>()
 
@@ -104,5 +109,47 @@ class Model(
     fun loadCategories() {
         _categories = categoryRepository.getCategories()
         notifyObservers()
+    }
+
+    fun loadBudget() {
+        _budgets = budgetRepository.getBudgets()
+        notifyObservers()
+    }
+
+    fun getTotalBudgetLimit(): Double {
+        var total = 0.0
+        for (budget in _budgets) {
+            total += budget.limit
+        }
+        return total
+    }
+   // setting current budget spent and limiting the total budget spent to fix sprint 1's feedback
+    fun getTotalBudgetSpent(): Double {
+        var total = 0.0
+        for (budget in _budgets) {
+            total += budget.spent
+        }
+        return total
+    }
+
+    fun addBudget(name: String, limit: Double, period: String, categoryId: String) {
+        val newBudget = Budget(
+            id = (budgets.size + 1).toString(),
+            name = name,
+            limit = limit,
+            spent = 0.0,
+            period = period,
+            categoryId = categoryId
+        )
+        budgetRepository.saveBudget(newBudget)
+        _budgets = budgetRepository.getBudgets()
+        notifyObservers()
+    }
+
+    fun getCategoryOptions() = budgetRepository.getAvailableCategories()
+    fun getPeriodOptions() = budgetRepository.getAvailablePeriods()
+
+    fun isBudgetNameTaken(name: String): Boolean {
+        return _budgets.any { it.name.equals(name, true) }
     }
 }

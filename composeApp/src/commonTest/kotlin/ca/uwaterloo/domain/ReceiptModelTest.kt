@@ -12,34 +12,34 @@ import kotlin.test.assertTrue
 class ReceiptModelTest {
     @Test
     fun scannedReceiptIsNullBeforeLoadTest() {
-        val model = Model(MockTaxRepository(), MockExpenseRepository(), MockReceiptRepository())
+        val model = Model(expenseRepository = MockExpenseRepository(), receiptRepository = MockReceiptRepository())
         assertNull(model.scannedReceipt)
     }
 
     @Test
     fun scannedReceiptIsLoadedAfterLoadCallTest() {
-        val model = Model(MockTaxRepository(), MockExpenseRepository(), MockReceiptRepository())
+        val model = Model(expenseRepository = MockExpenseRepository(), receiptRepository = MockReceiptRepository())
         model.loadScannedReceipt()
         assertNotNull(model.scannedReceipt)
     }
 
     @Test
     fun scannedReceiptHasCorrectMerchantTest() {
-        val model = Model(MockTaxRepository(), MockExpenseRepository(), MockReceiptRepository())
+        val model = Model(expenseRepository = MockExpenseRepository(), receiptRepository = MockReceiptRepository())
         model.loadScannedReceipt()
         assertEquals("Canadian Tire", model.scannedReceipt?.merchant)
     }
 
     @Test
     fun scannedReceiptHasCorrectAmountTest() {
-        val model = Model(MockTaxRepository(), MockExpenseRepository(), MockReceiptRepository())
+        val model = Model(expenseRepository = MockExpenseRepository(), receiptRepository = MockReceiptRepository())
         model.loadScannedReceipt()
         assertEquals(157.89, model.scannedReceipt?.amount)
     }
 
     @Test
     fun observerNotificationTest() {
-        val model = Model(MockTaxRepository(), MockExpenseRepository(), MockReceiptRepository())
+        val model = Model(expenseRepository = MockExpenseRepository(), receiptRepository = MockReceiptRepository())
         var wasNotified = false
         model.addObserver { wasNotified = true }
         model.loadScannedReceipt()

@@ -1,23 +1,12 @@
 package ca.uwaterloo.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
+import ca.uwaterloo.domain.BudgetCategoryOption
+import ca.uwaterloo.domain.BudgetPeriodOption
+import ca.uwaterloo.domain.Model
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-
-// budget category option for selection
-data class BudgetCategoryOption(
-    val id: String,
-    val name: String,
-    val color: String,
-    val icon: String
-)
-
-// budget period option
-data class BudgetPeriodOption(
-    val id: String,
-    val label: String
-)
 
 // UI state
 data class CreateBudgetUiState(
@@ -27,46 +16,34 @@ data class CreateBudgetUiState(
     val selectedCategory: BudgetCategoryOption? = null,
     val availableCategories: List<BudgetCategoryOption> = emptyList(),
     val availablePeriods: List<BudgetPeriodOption> = emptyList(),
+    val isSaving: Boolean = false,
+    val nameError: String? = null,
     val isFormValid: Boolean = false,
-    val isSaving: Boolean = false
 )
 
-class CreateBudgetViewModel : ViewModel() {
+class CreateBudgetViewModel(private val model:Model) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CreateBudgetUiState())
     val uiState: StateFlow<CreateBudgetUiState> = _uiState.asStateFlow()
 
     init {
-        loadMockData()
-    }
-
-    private fun loadMockData() {
-        val mockCategories = listOf(
-            BudgetCategoryOption("business", "Business Expenses", "blue", "briefcase"),
-            BudgetCategoryOption("personal", "Personal Spending", "orange", "wallet"),
-            BudgetCategoryOption("dining", "Dining Out", "green", "restaurant"),
-            BudgetCategoryOption("fuel", "Fuel & Transport", "purple", "car"),
-            BudgetCategoryOption("groceries", "Groceries", "teal", "cart"),
-            BudgetCategoryOption("entertainment", "Entertainment", "pink", "movie"),
-            BudgetCategoryOption("utilities", "Utilities", "gray", "bolt"),
-            BudgetCategoryOption("healthcare", "Healthcare", "red", "medical")
-        )
-
-        val mockPeriods = listOf(
-            BudgetPeriodOption("weekly", "Weekly"),
-            BudgetPeriodOption("monthly", "Monthly"),
-            BudgetPeriodOption("yearly", "Yearly")
-        )
+        val categories = model.getCategoryOptions()
+        val periods = model.getPeriodOptions()
 
         _uiState.value = CreateBudgetUiState(
-            availableCategories = mockCategories,
-            availablePeriods = mockPeriods,
-            selectedPeriod = mockPeriods[1]
+            availableCategories = categories,
+            availablePeriods = periods,
+            selectedPeriod = periods.find { it.id == "monthly" } ?: periods.firstOrNull()
         )
     }
 
     fun updateName(name: String) {
-        _uiState.value = _uiState.value.copy(name = name)
+        val isTaken =  model.isBudgetNameTaken(name)
+        val errorMessage = "This budget name is already taken"
+        _uiState.value = _uiState.value.copy(
+            name = name,
+            nameError = if (isTaken) errorMessage else null
+        )
         validateForm()
     }
 
@@ -88,9 +65,18 @@ class CreateBudgetViewModel : ViewModel() {
         validateForm()
     }
 
+    fun resetState() {
+        _uiState.value = CreateBudgetUiState(
+            availableCategories = model.getCategoryOptions(),
+            availablePeriods = model.getPeriodOptions(),
+            selectedPeriod = model.getPeriodOptions().find { it.id == "monthly" }
+        )
+    }
+
     private fun validateForm() {
         val state = _uiState.value
         val isValid = state.name.isNotBlank() &&
+                state.nameError == null &&
                 state.limit.isNotBlank() &&
                 state.limit.toDoubleOrNull() != null &&
                 state.limit.toDoubleOrNull()!! > 0 &&
@@ -101,13 +87,20 @@ class CreateBudgetViewModel : ViewModel() {
     }
 
     fun saveBudget(onSuccess: () -> Unit) {
+        val state = _uiState.value
         if (!_uiState.value.isFormValid) return
 
-        _uiState.value = _uiState.value.copy(isSaving = true)
+        _uiState.value = state.copy(isSaving = true)
 
-        //  in a real app, this would save to a datbase
-
+        //  in a real app, this would save to a database
+        model.addBudget(
+            name = state.name,
+            limit = state.limit.toDoubleOrNull() ?: 0.0,
+            period = state.selectedPeriod?.label ?: "Monthly",
+            categoryId = state.selectedCategory?.id ?: "general"
+        )
         // for now, we just simulate success
+        resetState()
         onSuccess()
 
         _uiState.value = _uiState.value.copy(isSaving = false)

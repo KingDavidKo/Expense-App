@@ -43,4 +43,19 @@ class ModelTest {
         assertTrue(csv.contains("Line Number"))
         assertTrue(csv.contains("8521"))
     }
+
+    @Test
+    fun addBudgetAndNotificationTest() {
+        val model = Model(MockTaxRepository())
+        model.loadBudget()
+
+        val initialCount = model.budgets.size
+        var wasNotified = false
+        model.addObserver { wasNotified = true }
+
+        model.addBudget("Software", 200.0, "Monthly", "work")
+
+        assertEquals(initialCount + 1, model.budgets.size)
+        assertTrue(wasNotified)
+    }
 }

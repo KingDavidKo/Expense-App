@@ -13,11 +13,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import ca.uwaterloo.domain.Model
 import ca.uwaterloo.ui.CreateBudgetScreen
 import ca.uwaterloo.ui.DashboardScreen
 import ca.uwaterloo.ui.ExportDataScreen
 import ca.uwaterloo.ui.UploadReceiptScreen
 import ca.uwaterloo.ui.CategoriesScreen
+import ca.uwaterloo.ui.viewmodel.BudgetPlannerViewModel
+import ca.uwaterloo.ui.viewmodel.CreateBudgetViewModel
 
 
 // Tabs
@@ -33,6 +36,10 @@ enum class Screen {
 @Composable
 fun MainNavigation() {
     var currentScreen by remember { mutableStateOf(Screen.Home) }
+    // Check if it's better to put the remember in each screen or here:
+    val sharedModel = remember { Model() }
+    val budgetPlannerViewModel = remember { BudgetPlannerViewModel(sharedModel) }
+    val createBudgetViewModel = remember { CreateBudgetViewModel(sharedModel) }
 
     Scaffold(
         bottomBar = {
@@ -70,7 +77,7 @@ fun MainNavigation() {
         }
     ) {
         // Part of scaffold's rules (innerPadding)
-        innerPadding ->
+            innerPadding ->
         Box(modifier = Modifier.padding(innerPadding)) {
             when (currentScreen) {
                 Screen.Home -> DashboardScreen(
@@ -89,11 +96,12 @@ fun MainNavigation() {
                 )
                 Screen.Categories -> CategoriesScreen()
                 Screen.Budget -> BudgetPlannerScreen(
-                    onNavigateToCreateBudget = { currentScreen = Screen.CreateBudget }
+                    onNavigateToCreateBudget = { currentScreen = Screen.CreateBudget },
+                    viewModel = budgetPlannerViewModel
                 )
                 Screen.CreateBudget -> CreateBudgetScreen(
                     onBack = { currentScreen = Screen.Budget },
-                    onBudgetCreated = { currentScreen = Screen.Budget }
+                    viewModel = createBudgetViewModel
                 )
             }
         }

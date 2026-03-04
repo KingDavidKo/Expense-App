@@ -1,5 +1,6 @@
 package ca.uwaterloo.domain
 
+import ca.uwaterloo.data.MockCategoryRepository
 import ca.uwaterloo.data.MockExpenseRepository
 import ca.uwaterloo.data.MockReceiptRepository
 import ca.uwaterloo.data.MockTaxRepository
@@ -7,7 +8,8 @@ import ca.uwaterloo.data.MockTaxRepository
 class Model(
     private val taxRepository: TaxRepository = MockTaxRepository(),
     private val expenseRepository: ExpenseRepository = MockExpenseRepository(),
-    private val receiptRepository: ReceiptRepository = MockReceiptRepository()
+    private val receiptRepository: ReceiptRepository = MockReceiptRepository(),
+    private val categoryRepository: CategoryRepository = MockCategoryRepository()
     // Add your stuff here guys
 ) {
     private var _taxLines: List<TaxLine> = emptyList()
@@ -18,6 +20,9 @@ class Model(
 
     private var _scannedReceipt: ScannedReceipt? = null
     val scannedReceipt: ScannedReceipt? get() = _scannedReceipt
+
+    private var _categories: List<Category> = emptyList()
+    val categories: List<Category> get() = _categories
     // Add your stuff here guys
 
     private val observers = mutableListOf<() -> Unit>()
@@ -93,6 +98,11 @@ class Model(
     // Add the functions you need guys to handle the data
     fun loadScannedReceipt() {
         _scannedReceipt = receiptRepository.getScannedReceipt()
+        notifyObservers()
+    }
+
+    fun loadCategories() {
+        _categories = categoryRepository.getCategories()
         notifyObservers()
     }
 }

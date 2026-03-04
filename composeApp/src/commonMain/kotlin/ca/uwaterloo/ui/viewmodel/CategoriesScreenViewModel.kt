@@ -1,9 +1,11 @@
 package ca.uwaterloo.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
+import ca.uwaterloo.domain.Model
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlin.math.round
 
 // Represents a single expense category
 data class Category(
@@ -29,39 +31,58 @@ data class CategoriesUiState(
     val expandedCategoryId: String? = null
 )
 
-class CategoriesViewModel : ViewModel() {
+class CategoriesViewModel(
+    private val model: Model = Model()
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CategoriesUiState())
     val uiState: StateFlow<CategoriesUiState> = _uiState.asStateFlow()
 
     init {
-        loadMockData()
+        model.addObserver { updateUiState() }
+        model.loadCategories()
+        model.loadExpenses()
     }
 
-    // Temporary mock data
-    private fun loadMockData() {
-        val categories = listOf(
-            Category("business", "Business Expense", 200.99, 3, 59, true),
-            Category("personal", "Personal", 135.95, 2, 40, false),
-            Category("medical", "Medical", 0.0, 0, 0, true),
-            Category("charitable", "Charitable Donation", 0.0, 0, 0, true),
-        )
+    private fun updateUiState() {
+        val expenses = model.expenses
+        val categoryDefs = model.categories
 
-        val recent = mapOf(
-            "business" to listOf(
-                RecentExpense("Staples", 89.99, "2026-01-23"),
-                RecentExpense("Shell", 65.00, "2026-01-22"),
-                RecentExpense("Amazon.ca", 45.99, "2026-01-20")
-            ),
-            "personal" to listOf(
-                RecentExpense("Tim Hortons", 12.50, "2026-01-24"),
-                RecentExpense("Loblaws", 123.45, "2026-01-21")
+        val totalSpentAll = expenses.sumOf { it.amount }
+        fun pct(amount: Double): Int {
+            if (totalSpentAll <= 0.0) return 0
+            return round((amount / totalSpentAll) * 100).toInt()
+        }
+
+        val categories = categoryDefs.map { def ->
+            val defExpenses = expenses.filter { it.category == def.expenseCategory }
+
+            val total = defExpenses.sumOf { it.amount }
+            val count = defExpenses.size
+
+            Category(
+                id = def.id,
+                name = def.name,
+                total = total,
+                count = count,
+                percentage = pct(total),
+                taxDeductible = def.isTaxDeductible
             )
-        )
+        }
 
-        _uiState.value = CategoriesUiState(
+        val recentByCategory = categoryDefs.associate { def ->
+            val defExpenses = expenses
+                .filter { it.category == def.expenseCategory }
+                .sortedByDescending { it.date }
+                .take(3)
+                .map { RecentExpense(it.merchant, it.amount, it.date) }
+
+            def.id to defExpenses
+        }
+
+        _uiState.value = _uiState.value.copy(
             categories = categories,
-            recentByCategory = recent
+            recentByCategory = recentByCategory
         )
     }
 

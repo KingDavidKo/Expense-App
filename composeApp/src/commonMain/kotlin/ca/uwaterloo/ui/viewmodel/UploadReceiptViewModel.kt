@@ -20,7 +20,9 @@ enum class UploadState {
 // UI State for Upload Receipt
 data class UploadReceiptUiState(
     val uploadState: UploadState = UploadState.Initial,
-    val scannedData: ScannedReceipt? = null
+    val scannedData: ScannedReceipt? = null,
+    val taxCategories: List<String> = emptyList(),
+    val budgetCategories: List<String> = emptyList()
 )
 
 class UploadReceiptViewModel(
@@ -29,6 +31,19 @@ class UploadReceiptViewModel(
 
     private val _uiState = MutableStateFlow(UploadReceiptUiState())
     val uiState: StateFlow<UploadReceiptUiState> = _uiState.asStateFlow()
+
+    init {
+        model.addObserver { updateCategories() }
+        model.loadBudget()
+        updateCategories()
+    }
+
+    private fun updateCategories() {
+        _uiState.value = _uiState.value.copy(
+            taxCategories = model.getTaxCategories(),
+            budgetCategories = model.getBudgetCategories()
+        )
+    }
 
     fun startScanning() {
         _uiState.value = _uiState.value.copy(uploadState = UploadState.Scanning)
@@ -49,12 +64,17 @@ class UploadReceiptViewModel(
     }
 
     fun rescan() {
-        _uiState.value = UploadReceiptUiState()
+        _uiState.value = _uiState.value.copy(
+            uploadState = UploadState.Initial,
+            scannedData = null
+        )
     }
 
     fun saveExpense() {
-        // In a real app, this would save to a repository
-        // For now, just reset the state
-        _uiState.value = UploadReceiptUiState()
+        _uiState.value.scannedData?.let { model.addExpense(it) }
+        _uiState.value = _uiState.value.copy(
+            uploadState = UploadState.Initial,
+            scannedData = null
+        )
     }
 }

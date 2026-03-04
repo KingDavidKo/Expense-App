@@ -81,6 +81,8 @@ fun UploadReceiptScreen(
                     uiState.scannedData?.let { data ->
                         ScannedContent(
                             data = data,
+                            taxCategories = uiState.taxCategories,
+                            budgetCategories = uiState.budgetCategories,
                             onDataChange = { viewModel.updateScannedData(it) },
                             onRescan = { viewModel.rescan() },
                             onSave = {
@@ -287,6 +289,8 @@ private fun ScanningContent() {
 @Composable
 private fun ScannedContent(
     data: ScannedReceipt,
+    taxCategories: List<String>,
+    budgetCategories: List<String>,
     onDataChange: (ScannedReceipt) -> Unit,
     onRescan: () -> Unit,
     onSave: () -> Unit
@@ -355,17 +359,33 @@ private fun ScannedContent(
                 onValueChange = { onDataChange(data.copy(date = it)) }
             )
 
-            // Category Dropdown
+            // Tax Category Dropdown
             Column {
                 Text(
-                    text = "Category",
+                    text = "Tax Category",
                     fontSize = 14.sp,
                     color = AppColors.Gray600
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 CategoryDropdown(
-                    selectedCategory = data.category,
-                    onCategoryChange = { onDataChange(data.copy(category = it)) }
+                    selectedCategory = data.taxCategory,
+                    categories = taxCategories,
+                    onCategoryChange = { onDataChange(data.copy(taxCategory = it)) }
+                )
+            }
+
+            // Budget Category Dropdown
+            Column {
+                Text(
+                    text = "Budget Category",
+                    fontSize = 14.sp,
+                    color = AppColors.Gray600
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                CategoryDropdown(
+                    selectedCategory = data.budgetCategory,
+                    categories = budgetCategories,
+                    onCategoryChange = { onDataChange(data.copy(budgetCategory = it)) }
                 )
             }
 
@@ -472,21 +492,17 @@ private fun FormField(
 @Composable
 private fun CategoryDropdown(
     selectedCategory: String,
+    categories: List<String>,
     onCategoryChange: (String) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val categories = listOf("Business", "Personal", "Medical", "Charitable")
 
     ExposedDropdownMenuBox(
         expanded = expanded,
         onExpandedChange = { expanded = !expanded }
     ) {
         OutlinedTextField(
-            value = when (selectedCategory) {
-                "Business" -> "Business Expense"
-                "Personal" -> "Personal Expense"
-                else -> selectedCategory
-            },
+            value = selectedCategory,
             onValueChange = {},
             readOnly = true,
             modifier = Modifier
@@ -501,17 +517,7 @@ private fun CategoryDropdown(
         ) {
             categories.forEach { category ->
                 DropdownMenuItem(
-                    text = {
-                        Text(
-                            when (category) {
-                                "Business" -> "Business Expense"
-                                "Personal" -> "Personal Expense"
-                                "Medical" -> "Medical"
-                                "Charitable" -> "Charitable Donation"
-                                else -> category
-                            }
-                        )
-                    },
+                    text = { Text(category) },
                     onClick = {
                         onCategoryChange(category)
                         expanded = false

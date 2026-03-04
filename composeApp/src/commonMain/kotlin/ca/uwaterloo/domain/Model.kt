@@ -93,11 +93,11 @@ class Model(
     }
 
     fun getBusinessExpenses(): Double {
-        return _expenses.filter { it.category == "Business" }.sumOf { it.amount }
+        return _expenses.filter { it.taxCategory == "Business" }.sumOf { it.amount }
     }
 
     fun getPersonalExpenses(): Double {
-        return _expenses.filter { it.category == "Personal" }.sumOf { it.amount }
+        return _expenses.filter { it.taxCategory == "Personal" }.sumOf { it.amount }
     }
 
     // Add the functions you need guys to handle the data
@@ -123,13 +123,17 @@ class Model(
         }
         return total
     }
-   // setting current budget spent and limiting the total budget spent to fix sprint 1's feedback
-    fun getTotalBudgetSpent(): Double {
-        var total = 0.0
-        for (budget in _budgets) {
-            total += budget.spent
+    fun getBudgetsWithActualSpent(): List<Budget> {
+        return _budgets.map { budget ->
+            val spent = _expenses
+                .filter { it.budgetCategory == budget.name }
+                .sumOf { it.amount }
+            budget.copy(spent = spent)
         }
-        return total
+    }
+
+    fun getTotalBudgetSpent(): Double {
+        return getBudgetsWithActualSpent().sumOf { it.spent }
     }
 
     fun addBudget(name: String, limit: Double, period: String, categoryId: String) {
@@ -152,4 +156,23 @@ class Model(
     fun isBudgetNameTaken(name: String): Boolean {
         return _budgets.any { it.name.equals(name, true) }
     }
+
+    fun addExpense(receipt: ScannedReceipt) {
+        val newExpense = Expense(
+            id = (_expenses.size + 1).toString(),
+            date = receipt.date,
+            merchant = receipt.merchant,
+            amount = receipt.amount,
+            taxCategory = receipt.taxCategory,
+            budgetCategory = receipt.budgetCategory,
+            description = receipt.items.joinToString(", ") { it.name }
+        )
+        expenseRepository.saveExpense(newExpense)
+        _expenses = expenseRepository.getExpenses()
+        notifyObservers()
+    }
+
+    fun getTaxCategories(): List<String> = listOf("Business", "Personal", "Medical", "Charitable")
+
+    fun getBudgetCategories(): List<String> = _budgets.map { it.name }
 }

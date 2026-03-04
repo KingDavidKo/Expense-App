@@ -37,7 +37,7 @@ class BudgetPlannerViewModel(private val model: Model) : ViewModel() {
             totalBudget = totalLimit,
             totalSpent = totalSpent,
             overallPercentage = percentage,
-            budgets = model.budgets,
+            budgets = model.getBudgetsWithActualSpent(),
             ytdTotalExpenses = model.getTotalExpenses(),
             ytdBusinessExpenses = model.getBusinessExpenses(),
             ytdTaxSavings = 0.0, // TODO: implement when tax calculation is available

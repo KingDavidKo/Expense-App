@@ -10,7 +10,7 @@ import kotlin.test.assertTrue
 class DashboardModelTest {
     @Test
     fun totalExpensesCalculationTest() {
-        val model = Model(MockTaxRepository(), MockExpenseRepository())
+        val model = Model( expenseRepository = MockExpenseRepository())
         model.loadExpenses()
 
         assertEquals(336.93, round(model.getTotalExpenses() * 100) / 100)
@@ -18,7 +18,7 @@ class DashboardModelTest {
 
     @Test
     fun businessExpensesCalculationTest() {
-        val model = Model(MockTaxRepository(), MockExpenseRepository())
+        val model = Model(expenseRepository = MockExpenseRepository())
         model.loadExpenses()
 
         assertEquals(200.98, round(model.getBusinessExpenses() * 100) / 100)
@@ -26,7 +26,7 @@ class DashboardModelTest {
 
     @Test
     fun personalExpensesCalculationTest() {
-        val model = Model(MockTaxRepository(), MockExpenseRepository())
+        val model = Model( expenseRepository = MockExpenseRepository())
         model.loadExpenses()
 
         assertEquals(135.95, round(model.getPersonalExpenses() * 100) / 100)
@@ -34,7 +34,7 @@ class DashboardModelTest {
 
     @Test
     fun observerNotificationTest() {
-        val model = Model(MockTaxRepository(), MockExpenseRepository())
+        val model = Model(expenseRepository = MockExpenseRepository())
 
         var wasNotified = false
         model.addObserver { wasNotified = true }
@@ -45,7 +45,7 @@ class DashboardModelTest {
 
     @Test
     fun expensesLoadedAfterLoadCallTest() {
-        val model = Model(MockTaxRepository(), MockExpenseRepository())
+        val model = Model(expenseRepository = MockExpenseRepository())
         model.loadExpenses()
 
         assertTrue(model.expenses.isNotEmpty())

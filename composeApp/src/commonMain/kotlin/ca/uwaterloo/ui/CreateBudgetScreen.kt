@@ -29,7 +29,7 @@ import ca.uwaterloo.ui.viewmodel.CreateBudgetViewModel
 fun CreateBudgetScreen(
     onBack: () -> Unit,
     onBudgetCreated: () -> Unit = {},
-    viewModel: CreateBudgetViewModel = remember { CreateBudgetViewModel() }
+    viewModel: CreateBudgetViewModel
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -58,7 +58,7 @@ fun CreateBudgetScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // here we create the budge tdetail card
+            // here we create the budget detail card
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
@@ -79,10 +79,11 @@ fun CreateBudgetScreen(
                         label = "Budget Name",
                         value = uiState.name,
                         onValueChange = { viewModel.updateName(it) },
-                        placeholder = "e.g., Monthly Groceries"
+                        placeholder = "e.g., Monthly Groceries",
+                        error = uiState.nameError
                     )
 
-                    // budgetlimit
+                    // budget limit
                     FormField(
                         label = "Budget Limit (CAD)",
                         value = uiState.limit,
@@ -136,7 +137,7 @@ fun CreateBudgetScreen(
 
             // create the budget button
             Button(
-                onClick = { viewModel.saveBudget(onBudgetCreated) },
+                onClick = { viewModel.saveBudget(onSuccess = { onBack() }) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp),
@@ -178,7 +179,8 @@ private fun FormField(
     value: String,
     onValueChange: (String) -> Unit,
     placeholder: String = "",
-    leadingIcon: @Composable (() -> Unit)? = null
+    leadingIcon: @Composable (() -> Unit)? = null,
+    error: String? = null
 ) {
     Column {
         Text(
@@ -207,6 +209,16 @@ private fun FormField(
             ),
             singleLine = true
         )
+
+        if (error != null) {
+            Text(
+                text = error,
+                color = AppColors.Red600,
+                fontSize = 12.sp,
+                modifier = Modifier.padding(start = 4.dp, top = 4.dp)
+
+            )
+        }
     }
 }
 

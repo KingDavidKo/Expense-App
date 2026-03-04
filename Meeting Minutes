@@ -85,10 +85,16 @@ Marco will work on dashboards and export data UI
 Feb 25
 Agenda: addressing deadblocks in feature impelementations
 Present: all
+Marco made sure all unit tests for Upload receipt screens were correct and passed
+David decoupled the UI and reorganized the work tree 
+Devin fixed mock data in budget pages
 
 Mar 2
 Agenda: clearing merge conflicts and code logic flaws
 Present: all 
+cleared up merge conflicts and fixed logic flaws in budget size and calculations 
+fixed any remaining issues
+ongoing preparation for sprint 2 demo
 
 
 

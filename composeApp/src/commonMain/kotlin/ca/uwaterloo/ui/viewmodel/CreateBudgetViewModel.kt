@@ -1,24 +1,12 @@
 package ca.uwaterloo.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
+import ca.uwaterloo.domain.BudgetCategoryOption
+import ca.uwaterloo.domain.BudgetPeriodOption
 import ca.uwaterloo.domain.Model
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-
-// budget category option for selection
-data class BudgetCategoryOption(
-    val id: String,
-    val name: String,
-    val color: String,
-    val icon: String
-)
-
-// budget period option
-data class BudgetPeriodOption(
-    val id: String,
-    val label: String
-)
 
 // UI state
 data class CreateBudgetUiState(

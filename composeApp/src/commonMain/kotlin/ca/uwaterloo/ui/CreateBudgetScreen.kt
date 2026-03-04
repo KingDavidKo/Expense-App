@@ -20,8 +20,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ca.uwaterloo.ui.theme.AppColors
-import ca.uwaterloo.ui.viewmodel.BudgetCategoryOption
-import ca.uwaterloo.ui.viewmodel.BudgetPeriodOption
+import ca.uwaterloo.domain.BudgetCategoryOption
+import ca.uwaterloo.domain.BudgetPeriodOption
 import ca.uwaterloo.ui.viewmodel.CreateBudgetViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)

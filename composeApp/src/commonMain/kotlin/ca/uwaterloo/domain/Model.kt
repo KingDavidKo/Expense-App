@@ -1,13 +1,23 @@
 package ca.uwaterloo.domain
 
+import ca.uwaterloo.data.MockExpenseRepository
+import ca.uwaterloo.data.MockReceiptRepository
 import ca.uwaterloo.data.MockTaxRepository
 
-class Model (
-    private val taxRepository: TaxRepository = MockTaxRepository()
+class Model(
+    private val taxRepository: TaxRepository = MockTaxRepository(),
+    private val expenseRepository: ExpenseRepository = MockExpenseRepository(),
+    private val receiptRepository: ReceiptRepository = MockReceiptRepository()
     // Add your stuff here guys
 ) {
     private var _taxLines: List<TaxLine> = emptyList()
     val taxLines: List<TaxLine> get() = _taxLines
+
+    private var _expenses: List<Expense> = emptyList()
+    val expenses: List<Expense> get() = _expenses
+
+    private var _scannedReceipt: ScannedReceipt? = null
+    val scannedReceipt: ScannedReceipt? get() = _scannedReceipt
     // Add your stuff here guys
 
     private val observers = mutableListOf<() -> Unit>()
@@ -20,7 +30,6 @@ class Model (
         observers.forEach { it() }
     }
 
-    //Add the functions you need guys to handle the data
     fun loadTaxData() {
         _taxLines = taxRepository.getTaxLines()
         notifyObservers()
@@ -33,6 +42,7 @@ class Model (
         }
         return total
     }
+
     fun getTotalReceiptCount(): Int {
         var total = 0
         for (line in _taxLines) {
@@ -61,5 +71,28 @@ class Model (
             table += "${line.lineNumber}, ${line.title}, ${line.amount}, ${line.receiptCount} \n"
         }
         return table
+    }
+
+    fun loadExpenses() {
+        _expenses = expenseRepository.getExpenses()
+        notifyObservers()
+    }
+
+    fun getTotalExpenses(): Double {
+        return _expenses.sumOf { it.amount }
+    }
+
+    fun getBusinessExpenses(): Double {
+        return _expenses.filter { it.category == "Business" }.sumOf { it.amount }
+    }
+
+    fun getPersonalExpenses(): Double {
+        return _expenses.filter { it.category == "Personal" }.sumOf { it.amount }
+    }
+
+    // Add the functions you need guys to handle the data
+    fun loadScannedReceipt() {
+        _scannedReceipt = receiptRepository.getScannedReceipt()
+        notifyObservers()
     }
 }

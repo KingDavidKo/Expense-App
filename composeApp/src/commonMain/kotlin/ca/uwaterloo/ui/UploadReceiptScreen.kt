@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ca.uwaterloo.ui.theme.AppColors
-import ca.uwaterloo.ui.viewmodel.ScannedReceipt
+import ca.uwaterloo.domain.ScannedReceipt
 import ca.uwaterloo.ui.viewmodel.UploadReceiptViewModel
 import ca.uwaterloo.ui.viewmodel.UploadState
 import kotlin.math.round

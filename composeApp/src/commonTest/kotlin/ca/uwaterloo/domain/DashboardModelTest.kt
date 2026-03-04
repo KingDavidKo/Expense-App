@@ -1,0 +1,53 @@
+package ca.uwaterloo.domain
+
+import ca.uwaterloo.data.MockExpenseRepository
+import ca.uwaterloo.data.MockTaxRepository
+import kotlin.math.round
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+class DashboardModelTest {
+    @Test
+    fun totalExpensesCalculationTest() {
+        val model = Model(MockTaxRepository(), MockExpenseRepository())
+        model.loadExpenses()
+
+        assertEquals(336.93, round(model.getTotalExpenses() * 100) / 100)
+    }
+
+    @Test
+    fun businessExpensesCalculationTest() {
+        val model = Model(MockTaxRepository(), MockExpenseRepository())
+        model.loadExpenses()
+
+        assertEquals(200.98, round(model.getBusinessExpenses() * 100) / 100)
+    }
+
+    @Test
+    fun personalExpensesCalculationTest() {
+        val model = Model(MockTaxRepository(), MockExpenseRepository())
+        model.loadExpenses()
+
+        assertEquals(135.95, round(model.getPersonalExpenses() * 100) / 100)
+    }
+
+    @Test
+    fun observerNotificationTest() {
+        val model = Model(MockTaxRepository(), MockExpenseRepository())
+
+        var wasNotified = false
+        model.addObserver { wasNotified = true }
+        model.loadExpenses()
+
+        assertTrue(wasNotified)
+    }
+
+    @Test
+    fun expensesLoadedAfterLoadCallTest() {
+        val model = Model(MockTaxRepository(), MockExpenseRepository())
+        model.loadExpenses()
+
+        assertTrue(model.expenses.isNotEmpty())
+    }
+}

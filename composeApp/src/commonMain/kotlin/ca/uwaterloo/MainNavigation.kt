@@ -20,7 +20,11 @@ import ca.uwaterloo.ui.ExportDataScreen
 import ca.uwaterloo.ui.UploadReceiptScreen
 import ca.uwaterloo.ui.CategoriesScreen
 import ca.uwaterloo.ui.viewmodel.BudgetPlannerViewModel
+import ca.uwaterloo.ui.viewmodel.CategoriesViewModel
 import ca.uwaterloo.ui.viewmodel.CreateBudgetViewModel
+import ca.uwaterloo.ui.viewmodel.DashboardViewModel
+import ca.uwaterloo.ui.viewmodel.ExportDataViewModel
+import ca.uwaterloo.ui.viewmodel.UploadReceiptViewModel
 
 
 // Tabs
@@ -36,8 +40,11 @@ enum class Screen {
 @Composable
 fun MainNavigation() {
     var currentScreen by remember { mutableStateOf(Screen.Home) }
-    // Check if it's better to put the remember in each screen or here:
     val sharedModel = remember { Model() }
+    val dashboardViewModel = remember { DashboardViewModel(sharedModel) }
+    val uploadReceiptViewModel = remember { UploadReceiptViewModel(sharedModel) }
+    val categoriesViewModel = remember { CategoriesViewModel(sharedModel) }
+    val exportDataViewModel = remember { ExportDataViewModel(sharedModel) }
     val budgetPlannerViewModel = remember { BudgetPlannerViewModel(sharedModel) }
     val createBudgetViewModel = remember { CreateBudgetViewModel(sharedModel) }
 
@@ -85,16 +92,21 @@ fun MainNavigation() {
                     onNavigateToUpload = { currentScreen = Screen.Upload },
                     onNavigateToReports = { /* TODO: Navigate to Reports */ },
                     onNavigateToTaxGuide = { /* TODO: Navigate to Tax Guide */ },
-                    onNavigateToSettings = { /* TODO: Navigate to Settings */ }
+                    onNavigateToSettings = { /* TODO: Navigate to Settings */ },
+                    viewModel = dashboardViewModel
                 )
                 Screen.Export -> ExportDataScreen(
-                    onBack = { currentScreen = Screen.Home }
+                    onBack = { currentScreen = Screen.Home },
+                    viewModel = exportDataViewModel
                 )
                 Screen.Upload -> UploadReceiptScreen(
                     onBack = { currentScreen = Screen.Home },
-                    onSaveExpense = { currentScreen = Screen.Home }
+                    onSaveExpense = { currentScreen = Screen.Home },
+                    viewModel = uploadReceiptViewModel
                 )
-                Screen.Categories -> CategoriesScreen()
+                Screen.Categories -> CategoriesScreen(
+                    viewModel = categoriesViewModel
+                )
                 Screen.Budget -> BudgetPlannerScreen(
                     onNavigateToCreateBudget = { currentScreen = Screen.CreateBudget },
                     viewModel = budgetPlannerViewModel

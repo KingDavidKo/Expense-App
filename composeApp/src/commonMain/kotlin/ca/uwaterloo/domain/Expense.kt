@@ -5,6 +5,7 @@ data class Expense(
     val date: String,
     val merchant: String,
     val amount: Double,
-    val category: String,
+    val taxCategory: String,
+    val budgetCategory: String = "",
     val description: String
 )

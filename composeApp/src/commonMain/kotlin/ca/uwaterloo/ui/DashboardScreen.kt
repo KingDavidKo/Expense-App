@@ -397,7 +397,7 @@ fun ExpenseCard(
                         fontWeight = FontWeight.Medium
                     )
                     Spacer(modifier = Modifier.height(4.dp))
-                    CategoryBadge(category = expense.category)
+                    CategoryBadge(category = expense.taxCategory)
                 }
                 Spacer(modifier = Modifier.width(8.dp))
             }

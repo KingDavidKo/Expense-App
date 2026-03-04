@@ -9,7 +9,8 @@ data class ScannedReceipt(
     val merchant: String,
     val amount: Double,
     val date: String,
-    val category: String,
+    val taxCategory: String,
+    val budgetCategory: String = "",
     val creditCard: String,
     val items: List<ReceiptItem>
 )

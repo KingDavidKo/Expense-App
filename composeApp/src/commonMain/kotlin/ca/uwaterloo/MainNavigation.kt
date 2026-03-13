@@ -17,6 +17,7 @@ import ca.uwaterloo.domain.Model
 import ca.uwaterloo.ui.CreateBudgetScreen
 import ca.uwaterloo.ui.DashboardScreen
 import ca.uwaterloo.ui.ExportDataScreen
+import ca.uwaterloo.ui.LoginScreen
 import ca.uwaterloo.ui.UploadReceiptScreen
 import ca.uwaterloo.ui.CategoriesScreen
 import ca.uwaterloo.ui.viewmodel.BudgetPlannerViewModel
@@ -29,6 +30,7 @@ import ca.uwaterloo.ui.viewmodel.UploadReceiptViewModel
 
 // Tabs
 enum class Screen {
+    Login,
     Home,
     Upload,
     Categories,
@@ -39,7 +41,7 @@ enum class Screen {
 
 @Composable
 fun MainNavigation() {
-    var currentScreen by remember { mutableStateOf(Screen.Home) }
+    var currentScreen by remember { mutableStateOf(Screen.Login) }
     val sharedModel = remember { Model() }
     val dashboardViewModel = remember { DashboardViewModel(sharedModel) }
     val uploadReceiptViewModel = remember { UploadReceiptViewModel(sharedModel) }
@@ -51,7 +53,7 @@ fun MainNavigation() {
     Scaffold(
         bottomBar = {
             // Only show bottom bar on the main tabs (not on sub-pages)
-            if (currentScreen != Screen.Export && currentScreen != Screen.Upload && currentScreen != Screen.CreateBudget) {
+            if (currentScreen != Screen.Export && currentScreen != Screen.Upload && currentScreen != Screen.CreateBudget && currentScreen != Screen.Login) {
                 NavigationBar(
                     containerColor = Color.White
                 ) {
@@ -87,6 +89,9 @@ fun MainNavigation() {
             innerPadding ->
         Box(modifier = Modifier.padding(innerPadding)) {
             when (currentScreen) {
+                Screen.Login -> LoginScreen(
+                    onLoginSuccess = { currentScreen = Screen.Home }
+                )
                 Screen.Home -> DashboardScreen(
                     onNavigateToExport = { currentScreen = Screen.Export },
                     onNavigateToUpload = { currentScreen = Screen.Upload },

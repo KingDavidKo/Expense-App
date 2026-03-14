@@ -12,9 +12,13 @@ class MockExpenseRepository : ExpenseRepository {
         Expense("5", "2026-01-20", "Amazon.ca", 45.99, "Business", "Business Expenses", "Tech Equipment")
     )
 
-    override fun getExpenses(): List<Expense> = expenses
+    override suspend fun getExpenses(): List<Expense> = expenses
 
-    override fun saveExpense(expense: Expense) {
+    override suspend fun saveExpense(expense: Expense) {
         expenses.add(expense)
+    }
+
+    override suspend fun deleteExpense(expense: Expense) {
+        expenses.removeAll { it.id == expense.id }
     }
 }

@@ -1,6 +1,8 @@
 package ca.uwaterloo.domain
 
 interface ExpenseRepository {
-    fun getExpenses(): List<Expense>
-    fun saveExpense(expense: Expense)
+    suspend fun getExpenses(): List<Expense>
+    suspend fun saveExpense(expense: Expense)
+    suspend fun deleteExpense(expense: Expense)
+
 }

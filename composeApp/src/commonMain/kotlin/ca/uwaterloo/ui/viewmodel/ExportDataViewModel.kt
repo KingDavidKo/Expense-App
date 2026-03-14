@@ -25,7 +25,7 @@ class ExportDataViewModel (
 
     init {
         model.addObserver { updateUiState() }
-        model.loadTaxData()
+        model.loadTaxLines()
     }
 
     private fun updateUiState() {

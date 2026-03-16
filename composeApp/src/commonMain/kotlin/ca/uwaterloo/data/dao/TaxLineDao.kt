@@ -13,5 +13,4 @@ interface TaxLineDao  {
 
     @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
     suspend fun insertTaxLines(lines: List<TaxLineEntity>)
-
 }

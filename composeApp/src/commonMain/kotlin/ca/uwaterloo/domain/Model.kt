@@ -6,11 +6,12 @@ import ca.uwaterloo.data.MockExpenseRepository
 import ca.uwaterloo.data.MockReceiptRepository
 import ca.uwaterloo.data.MockTaxRepository
 import ca.uwaterloo.data.MockBudgetRepository
-import ca.uwaterloo.data.RoomTaxRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 class Model(
     private val taxRepository: TaxRepository = MockTaxRepository(),
@@ -187,10 +188,11 @@ class Model(
         return _budgets.any { it.name.equals(name, true) }
     }
 
+    @OptIn(ExperimentalUuidApi::class)
     fun addExpense(receipt: ScannedReceipt) {
         scope.launch {
             val newExpense = Expense(
-                id = (_expenses.size + 1).toString(),
+                id = Uuid.random().toString(),
                 date = receipt.date,
                 merchant = receipt.merchant,
                 amount = receipt.amount,
@@ -238,7 +240,7 @@ class Model(
                     TaxLine("34900", "Donations", 500.00, 3),
                     TaxLine("9270", "Office expenses", 1200.00, 8)
                 )
-                (taxRepository as? RoomTaxRepository)?.saveTaxLines(initialLines)
+                taxRepository.saveTaxLines(initialLines)
                 loadTaxLines()
             }
         }

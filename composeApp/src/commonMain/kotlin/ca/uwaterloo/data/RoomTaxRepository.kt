@@ -10,7 +10,8 @@ class RoomTaxRepository(private val taxDao: TaxLineDao) : TaxRepository {
     override suspend fun getTaxLines(): List<TaxLine> {
         return taxDao.getAllTaxLines().map { it.toDomain() }
     }
-    suspend fun saveTaxLines(lines: List<TaxLine>) {
+
+    override suspend fun saveTaxLines(lines: List<TaxLine>) {
         taxDao.insertTaxLines(lines.map {
             TaxLineEntity(
                 lineNumber = it.lineNumber,
@@ -20,5 +21,4 @@ class RoomTaxRepository(private val taxDao: TaxLineDao) : TaxRepository {
             )
         })
     }
-
 }

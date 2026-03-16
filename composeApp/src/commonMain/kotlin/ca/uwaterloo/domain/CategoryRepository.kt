@@ -1,5 +1,6 @@
 package ca.uwaterloo.domain
 
 interface CategoryRepository {
-    fun getCategories(): List<Category>
+    suspend fun getCategories(): List<Category>
+    suspend fun saveCategories(newCategories: List<Category>)
 }

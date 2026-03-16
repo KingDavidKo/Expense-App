@@ -39,6 +39,15 @@ class Model(
 
     private val observers = mutableListOf<() -> Unit>()
 
+    init {
+        loadCategories()
+        loadExpenses()
+        loadBudget()
+        loadTaxLines()
+
+        seedDatabase()
+    }
+
     fun addObserver(observer: () -> Unit) {
         observers.add(observer)
     }
@@ -108,11 +117,11 @@ class Model(
     }
 
     fun getBusinessExpenses(): Double {
-        return _expenses.filter { it.taxCategory == "Business" }.sumOf { it.amount }
+        return _expenses.filter { it.taxCategory == "business" }.sumOf { it.amount }
     }
 
     fun getPersonalExpenses(): Double {
-        return _expenses.filter { it.taxCategory == "Personal" }.sumOf { it.amount }
+        return _expenses.filter { it.taxCategory == "personal" }.sumOf { it.amount }
     }
 
     fun deleteExpense(expense: Expense) {
@@ -132,17 +141,21 @@ class Model(
     }
 
     fun loadCategories() {
-        val data = categoryRepository.getCategories()
-        _categories.clear()
-        _categories.addAll(data)
-        notifyObservers()
+        scope.launch {
+            val data = categoryRepository.getCategories()
+            _categories.clear()
+            _categories.addAll(data)
+            notifyObservers()
+        }
     }
 
     fun loadBudget() {
-        val data = budgetRepository.getBudgets()
-        _budgets.clear()
-        _budgets.addAll(data)
-        notifyObservers()
+        scope.launch {
+            val data = budgetRepository.getBudgets()
+            _budgets.clear()
+            _budgets.addAll(data)
+            notifyObservers()
+        }
     }
 
     fun getTotalBudgetLimit(): Double {
@@ -208,26 +221,35 @@ class Model(
         }
     }
 
-    fun getTaxCategories(): List<String> = listOf("Business", "Personal", "Medical", "Charitable")
+    fun getTaxCategories(): List<String> = _categories.map { it.name }
 
     fun getBudgetCategories(): List<String> = _budgets.map { it.name }
 
 
     fun seedDatabase() {
         scope.launch {
+            val currentCategories = categoryRepository.getCategories()
+            if (currentCategories.isEmpty()) {
+                val initialCategories = listOf(
+                    Category("business", "Business Expense", "Business", true, "Claim 100%"),
+                    Category("personal", "Personal", "Personal", false, null),
+                    Category("medical", "Medical", "Medical", true, "Deductible over 3%"),
+                    Category("charitable", "Charitable Donation", "Charitable", true, "Credits apply")
+                )
+                categoryRepository.saveCategories(initialCategories)
+                loadCategories()
+            }
+
             val currentExpenses = expenseRepository.getExpenses()
             if (currentExpenses.isEmpty()) {
                 val initialExpenses = listOf(
-                    Expense("1", "2026-01-24", "Tim Hortons", 12.50, "Personal", "Dining Out", "Coffee & Donuts"),
-                    Expense("2", "2026-01-23", "Staples", 89.99, "Business", "Business Expenses", "Office Supplies"),
-                    Expense("3", "2026-01-22", "Shell", 65.00, "Business", "Fuel & Transport", "Fuel"),
-                    Expense("4", "2026-01-21", "Steam", 123.45, "Personal", "Entertainment", "Game"),
-                    Expense("5", "2026-01-20", "Amazon.ca", 45.99, "Business", "Business Expenses", "Tech Equipment")
+                    Expense("1", "2026-01-24", "Tim Hortons", 12.50, "personal", "Dining Out", "Coffee & Donuts"),
+                    Expense("2", "2026-01-23", "Staples", 89.99, "business", "Business Expenses", "Office Supplies"),
+                    Expense("3", "2026-01-22", "Shell", 65.00, "business", "Fuel & Transport", "Fuel"),
+                    Expense("4", "2026-01-21", "Steam", 123.45, "personal", "Entertainment", "Game"),
+                    Expense("5", "2026-01-20", "Amazon.ca", 45.99, "business", "Business Expenses", "Tech Equipment")
                 )
-
-                initialExpenses.forEach {
-                    expenseRepository.saveExpense(it)
-                }
+                initialExpenses.forEach { expenseRepository.saveExpense(it) }
                 loadExpenses()
             }
 

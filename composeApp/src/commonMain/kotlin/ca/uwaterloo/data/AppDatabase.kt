@@ -6,11 +6,13 @@ import androidx.room.RoomDatabase
 import androidx.room.RoomDatabaseConstructor
 import ca.uwaterloo.data.dao.ExpenseDao
 import ca.uwaterloo.data.dao.TaxLineDao
+import ca.uwaterloo.data.dao.CategoryDao
+import ca.uwaterloo.data.entity.CategoryEntity
 import ca.uwaterloo.data.entity.ExpenseEntity
 import ca.uwaterloo.data.entity.TaxLineEntity
 
 @Database(
-    entities = [ExpenseEntity::class, TaxLineEntity::class],
+    entities = [ExpenseEntity::class, TaxLineEntity::class, CategoryEntity::class],
     version = 1,
     exportSchema = false
 )
@@ -18,6 +20,7 @@ import ca.uwaterloo.data.entity.TaxLineEntity
 abstract class AppDatabase : RoomDatabase() {
     abstract fun expenseDao(): ExpenseDao
     abstract fun taxDao(): TaxLineDao
+    abstract fun categoryDao(): CategoryDao
 }
 
 @Suppress("NO_ACTUAL_FOR_EXPECT", "KotlinNoActualForExpect")

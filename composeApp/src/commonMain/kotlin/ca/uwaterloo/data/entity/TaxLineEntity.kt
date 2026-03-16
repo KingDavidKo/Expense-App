@@ -12,5 +12,16 @@ data class TaxLineEntity(
     val receiptCount: Int
 )
 
-fun TaxLineEntity.toDomain() = TaxLine(lineNumber, title, amount, receiptCount)
-fun TaxLine.toEntity() = TaxLineEntity(lineNumber, title, amount, receiptCount)
+fun TaxLineEntity.toDomain() = TaxLine(
+    lineNumber,
+    title,
+    amount,
+    receiptCount
+)
+
+fun TaxLine.toEntity() = TaxLineEntity(
+    lineNumber,
+    title,
+    amount,
+    receiptCount
+)

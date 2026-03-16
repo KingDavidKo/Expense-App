@@ -407,15 +407,20 @@ fun ExpenseCard(
 
 @Composable
 fun CategoryBadge(category: String) {
-    val backgroundColor = if (category == "Business") AppColors.Green100 else AppColors.Orange100
-    val textColor = if (category == "Business") AppColors.Green700 else AppColors.Orange700
 
+    val (backgroundColor, textColor) = when (category) {
+        "business" -> AppColors.Green100 to AppColors.Green700
+        "personal" -> AppColors.Orange100 to AppColors.Orange700
+        "medical" -> AppColors.Red600.copy(alpha = 0.15f) to AppColors.Red600
+        "charitable" -> AppColors.Purple100 to AppColors.Purple600
+        else -> AppColors.Gray100 to AppColors.Gray700
+    }
     Surface(
         shape = RoundedCornerShape(12.dp),
         color = backgroundColor
     ) {
         Text(
-            text = category,
+            text = category.replaceFirstChar { it.uppercase() },
             fontSize = 12.sp,
             color = textColor,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)

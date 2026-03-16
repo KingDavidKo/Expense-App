@@ -3,6 +3,7 @@ package ca.uwaterloo
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import ca.uwaterloo.data.RoomCategoryRepository
 import ca.uwaterloo.data.RoomExpenseRepository
 import ca.uwaterloo.data.RoomTaxRepository
 import ca.uwaterloo.data.getDatabaseBuilder
@@ -18,18 +19,15 @@ fun App() {
         val expenseRepo = RoomExpenseRepository(expenseDao)
         val taxLineDao = database.taxDao()
         val taxRepo = RoomTaxRepository(taxLineDao)
+        val categoryDao = database.categoryDao()
+        val categoryRepo = RoomCategoryRepository(categoryDao)
         Model(
             expenseRepository = expenseRepo,
             taxRepository = taxRepo,
+            categoryRepository = categoryRepo,
         )
     }
-    androidx.compose.runtime.LaunchedEffect(Unit) {
-        model.loadExpenses()
-        model.loadTaxLines()
-        model.loadBudget()
-        model.loadCategories()
-        model.seedDatabase() // Guys add your prepopulated data here so it ain't lonely
-    }
+
     MaterialTheme {
         // Call the navigator
         MainNavigation(model)

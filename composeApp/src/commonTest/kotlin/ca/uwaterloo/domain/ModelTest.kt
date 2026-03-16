@@ -9,7 +9,7 @@ class ModelTest {
     @Test
     fun totalDeductibleCalculationTest () {
         val model = Model(MockTaxRepository())
-        model.loadTaxData()
+        model.loadTaxLines()
 
         val total = model.getTotalDeductible()
         assertEquals(6700.00, total)
@@ -18,7 +18,7 @@ class ModelTest {
     @Test
     fun totalReceiptCountTest() {
         val model = Model(MockTaxRepository())
-        model.loadTaxData()
+        model.loadTaxLines()
 
         assertEquals(34, model.getTotalReceiptCount())
     }
@@ -30,14 +30,14 @@ class ModelTest {
         var wasNotified = false
 
         model.addObserver { wasNotified = true }
-        model.loadTaxData()
+        model.loadTaxLines()
         assertTrue { wasNotified }
     }
 
     @Test
     fun outputCSVTest() {
         val model = Model(MockTaxRepository())
-        model.loadTaxData()
+        model.loadTaxLines()
         val csv = model.generateCSVData()
 
         assertTrue(csv.contains("Line Number"))

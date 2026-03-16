@@ -1,0 +1,16 @@
+package ca.uwaterloo.data.dao
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import ca.uwaterloo.data.entity.TaxLineEntity
+
+@Dao
+interface TaxLineDao  {
+    @Query("SELECT * FROM tax_lines")
+    suspend fun getAllTaxLines(): List<TaxLineEntity>
+
+    @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
+    suspend fun insertTaxLines(lines: List<TaxLineEntity>)
+}

@@ -2,13 +2,36 @@ package ca.uwaterloo
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.runtime.remember
+import ca.uwaterloo.data.RoomExpenseRepository
+import ca.uwaterloo.data.RoomTaxRepository
+import ca.uwaterloo.data.getDatabaseBuilder
+import ca.uwaterloo.data.getRoomDatabase
+import ca.uwaterloo.domain.Model
 
 @Composable
-@Preview
 fun App() {
+    val model = remember {
+        val dbBuilder = getDatabaseBuilder()
+        val database = getRoomDatabase(dbBuilder)
+        val expenseDao = database.expenseDao()
+        val expenseRepo = RoomExpenseRepository(expenseDao)
+        val taxLineDao = database.taxDao()
+        val taxRepo = RoomTaxRepository(taxLineDao)
+        Model(
+            expenseRepository = expenseRepo,
+            taxRepository = taxRepo,
+        )
+    }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        model.loadExpenses()
+        model.loadTaxLines()
+        model.loadBudget()
+        model.loadCategories()
+        model.seedDatabase() // Guys add your prepopulated data here so it ain't lonely
+    }
     MaterialTheme {
         // Call the navigator
-        MainNavigation()
+        MainNavigation(model)
     }
 }

@@ -40,15 +40,14 @@ enum class Screen {
 }
 
 @Composable
-fun MainNavigation() {
+fun MainNavigation(model: Model) {
     var currentScreen by remember { mutableStateOf(Screen.Login) }
-    val sharedModel = remember { Model() }
-    val dashboardViewModel = remember { DashboardViewModel(sharedModel) }
-    val uploadReceiptViewModel = remember { UploadReceiptViewModel(sharedModel) }
-    val categoriesViewModel = remember { CategoriesViewModel(sharedModel) }
-    val exportDataViewModel = remember { ExportDataViewModel(sharedModel) }
-    val budgetPlannerViewModel = remember { BudgetPlannerViewModel(sharedModel) }
-    val createBudgetViewModel = remember { CreateBudgetViewModel(sharedModel) }
+    val dashboardViewModel = remember { DashboardViewModel(model) }
+    val uploadReceiptViewModel = remember { UploadReceiptViewModel(model) }
+    val categoriesViewModel = remember { CategoriesViewModel(model) }
+    val exportDataViewModel = remember { ExportDataViewModel(model) }
+    val budgetPlannerViewModel = remember { BudgetPlannerViewModel(model) }
+    val createBudgetViewModel = remember { CreateBudgetViewModel(model) }
 
     Scaffold(
         bottomBar = {

@@ -1,32 +1,39 @@
 package ca.uwaterloo.domain
 
+import androidx.compose.runtime.mutableStateListOf
 import ca.uwaterloo.data.MockCategoryRepository
 import ca.uwaterloo.data.MockExpenseRepository
 import ca.uwaterloo.data.MockReceiptRepository
 import ca.uwaterloo.data.MockTaxRepository
 import ca.uwaterloo.data.MockBudgetRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 class Model(
     private val taxRepository: TaxRepository = MockTaxRepository(),
     private val budgetRepository: BudgetRepository = MockBudgetRepository(),
     private val expenseRepository: ExpenseRepository = MockExpenseRepository(),
     private val receiptRepository: ReceiptRepository = MockReceiptRepository(),
-    private val categoryRepository: CategoryRepository = MockCategoryRepository()
-    // Add your stuff here guys
+    private val categoryRepository: CategoryRepository = MockCategoryRepository(),
+    private val scope: CoroutineScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 ) {
-    private var _taxLines: List<TaxLine> = emptyList()
+    private var _taxLines = mutableStateListOf<TaxLine>()
     val taxLines: List<TaxLine> get() = _taxLines
 
-    private var _expenses: List<Expense> = emptyList()
+    private var _expenses = mutableStateListOf<Expense>()
     val expenses: List<Expense> get() = _expenses
 
-    private var _budgets: List<Budget> = emptyList()
+    private var _budgets = mutableStateListOf<Budget>()
     val budgets: List<Budget> get() = _budgets
 
     private var _scannedReceipt: ScannedReceipt? = null
     val scannedReceipt: ScannedReceipt? get() = _scannedReceipt
 
-    private var _categories: List<Category> = emptyList()
+    private var _categories = mutableStateListOf<Category>()
     val categories: List<Category> get() = _categories
     // tax lines and categories
 
@@ -40,9 +47,13 @@ class Model(
         observers.forEach { it() }
     }
 
-    fun loadTaxData() {
-        _taxLines = taxRepository.getTaxLines()
-        notifyObservers()
+    fun loadTaxLines() {
+        scope.launch {
+            val data = taxRepository.getTaxLines()
+            _taxLines.clear()
+            _taxLines.addAll(data)
+            notifyObservers()
+        }
     }
 
     fun getTotalDeductible(): Double {
@@ -84,8 +95,12 @@ class Model(
     }
 
     fun loadExpenses() {
-        _expenses = expenseRepository.getExpenses()
-        notifyObservers()
+        scope.launch {
+            val data = expenseRepository.getExpenses()
+            _expenses.clear()
+            _expenses.addAll(data)
+            notifyObservers()
+        }
     }
 
     fun getTotalExpenses(): Double {
@@ -100,6 +115,16 @@ class Model(
         return _expenses.filter { it.taxCategory == "Personal" }.sumOf { it.amount }
     }
 
+    fun deleteExpense(expense: Expense) {
+        scope.launch {
+            expenseRepository.deleteExpense(expense)
+            val data = expenseRepository.getExpenses()
+            _expenses.clear()
+            _expenses.addAll(data)
+            notifyObservers()
+        }
+    }
+
     // Add the functions you need guys to handle the data
     fun loadScannedReceipt() {
         _scannedReceipt = receiptRepository.getScannedReceipt()
@@ -107,12 +132,16 @@ class Model(
     }
 
     fun loadCategories() {
-        _categories = categoryRepository.getCategories()
+        val data = categoryRepository.getCategories()
+        _categories.clear()
+        _categories.addAll(data)
         notifyObservers()
     }
 
     fun loadBudget() {
-        _budgets = budgetRepository.getBudgets()
+        val data = budgetRepository.getBudgets()
+        _budgets.clear()
+        _budgets.addAll(data)
         notifyObservers()
     }
 
@@ -146,7 +175,9 @@ class Model(
             categoryId = categoryId
         )
         budgetRepository.saveBudget(newBudget)
-        _budgets = budgetRepository.getBudgets()
+        val data = budgetRepository.getBudgets()
+        _budgets.clear()
+        _budgets.addAll(data)
         notifyObservers()
     }
 
@@ -157,22 +188,61 @@ class Model(
         return _budgets.any { it.name.equals(name, true) }
     }
 
+    @OptIn(ExperimentalUuidApi::class)
     fun addExpense(receipt: ScannedReceipt) {
-        val newExpense = Expense(
-            id = (_expenses.size + 1).toString(),
-            date = receipt.date,
-            merchant = receipt.merchant,
-            amount = receipt.amount,
-            taxCategory = receipt.taxCategory,
-            budgetCategory = receipt.budgetCategory,
-            description = receipt.items.joinToString(", ") { it.name }
-        )
-        expenseRepository.saveExpense(newExpense)
-        _expenses = expenseRepository.getExpenses()
-        notifyObservers()
+        scope.launch {
+            val newExpense = Expense(
+                id = Uuid.random().toString(),
+                date = receipt.date,
+                merchant = receipt.merchant,
+                amount = receipt.amount,
+                taxCategory = receipt.taxCategory,
+                budgetCategory = receipt.budgetCategory,
+                description = receipt.items.joinToString(", ") { it.name }
+            )
+            expenseRepository.saveExpense(newExpense)
+            val data = expenseRepository.getExpenses()
+            _expenses.clear()
+            _expenses.addAll(data)
+            notifyObservers()
+        }
     }
 
     fun getTaxCategories(): List<String> = listOf("Business", "Personal", "Medical", "Charitable")
 
     fun getBudgetCategories(): List<String> = _budgets.map { it.name }
+
+
+    fun seedDatabase() {
+        scope.launch {
+            val currentExpenses = expenseRepository.getExpenses()
+            if (currentExpenses.isEmpty()) {
+                val initialExpenses = listOf(
+                    Expense("1", "2026-01-24", "Tim Hortons", 12.50, "Personal", "Dining Out", "Coffee & Donuts"),
+                    Expense("2", "2026-01-23", "Staples", 89.99, "Business", "Business Expenses", "Office Supplies"),
+                    Expense("3", "2026-01-22", "Shell", 65.00, "Business", "Fuel & Transport", "Fuel"),
+                    Expense("4", "2026-01-21", "Steam", 123.45, "Personal", "Entertainment", "Game"),
+                    Expense("5", "2026-01-20", "Amazon.ca", 45.99, "Business", "Business Expenses", "Tech Equipment")
+                )
+
+                initialExpenses.forEach {
+                    expenseRepository.saveExpense(it)
+                }
+                loadExpenses()
+            }
+
+            val currentTaxLines = taxRepository.getTaxLines()
+            if (currentTaxLines.isEmpty()) {
+                val initialLines = listOf(
+                    TaxLine("8521", "Motor vehicle expenses", 2450.00, 12),
+                    TaxLine("8810", "Business-use-of-home", 1800.00, 6),
+                    TaxLine("33099", "Medical expenses", 750.00, 5),
+                    TaxLine("34900", "Donations", 500.00, 3),
+                    TaxLine("9270", "Office expenses", 1200.00, 8)
+                )
+                taxRepository.saveTaxLines(initialLines)
+                loadTaxLines()
+            }
+        }
+    }
 }

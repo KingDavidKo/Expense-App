@@ -44,4 +44,12 @@ class BudgetPlannerViewModel(private val model: Model) : ViewModel() {
             ytdAvgPerMonth = model.getTotalExpenses() / 12
         )
     }
+
+    fun deleteBudget(budget: Budget) {
+        model.deleteBudget(budget)
+    }
+
+    fun updateBudget(budget: Budget) {
+        model.updateBudget(budget)
+    }
 }

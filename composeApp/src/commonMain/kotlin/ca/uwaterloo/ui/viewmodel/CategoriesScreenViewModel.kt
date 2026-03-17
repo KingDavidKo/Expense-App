@@ -55,7 +55,7 @@ class CategoriesViewModel(
         }
 
         val categories = categoryDefs.map { def ->
-            val defExpenses = expenses.filter { it.taxCategory == def.expenseCategory }
+            val defExpenses = expenses.filter { it.taxCategory == def.id }
 
             val total = defExpenses.sumOf { it.amount }
             val count = defExpenses.size
@@ -72,7 +72,7 @@ class CategoriesViewModel(
 
         val recentByCategory = categoryDefs.associate { def ->
             val defExpenses = expenses
-                .filter { it.taxCategory == def.expenseCategory }
+                .filter { it.taxCategory == def.id }
                 .sortedByDescending { it.date }
                 .take(3)
                 .map { RecentExpense(it.merchant, it.amount, it.date) }

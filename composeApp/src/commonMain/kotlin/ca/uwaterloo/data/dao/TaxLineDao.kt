@@ -7,10 +7,10 @@ import androidx.room.Query
 import ca.uwaterloo.data.entity.TaxLineEntity
 
 @Dao
-interface TaxLineDao  {
+interface TaxLineDao {
     @Query("SELECT * FROM tax_lines")
     suspend fun getAllTaxLines(): List<TaxLineEntity>
 
-    @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertTaxLines(lines: List<TaxLineEntity>)
 }

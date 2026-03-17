@@ -13,10 +13,21 @@ class MockBudgetRepository : BudgetRepository {
         Budget("fuel", "Fuel & Transport", 200.0, 65.00, "Monthly", "fuel")
     )
 
-    override fun getBudgets(): List<Budget> = budgets
+    override suspend fun getBudgets(): List<Budget> = budgets
 
-    override fun saveBudget(budget: Budget) {
+    override suspend fun saveBudget(budget: Budget) {
         budgets.add(budget)
+    }
+
+    override suspend fun updateBudget(budget: Budget) {
+        val index = budgets.indexOfFirst { it.id == budget.id } // gotta check first before updating
+        if (index >= 0) {
+            budgets[index] = budget
+        }
+    }
+
+    override suspend fun deleteBudget(budget: Budget) {
+        budgets.removeIf { it.id == budget.id }
     }
 
     override fun getAvailableCategories(): List<BudgetCategoryOption> = listOf(

@@ -178,20 +178,43 @@ class Model(
         return getBudgetsWithActualSpent().sumOf { it.spent }
     }
 
+    @OptIn(ExperimentalUuidApi::class)
     fun addBudget(name: String, limit: Double, period: String, categoryId: String) {
-        val newBudget = Budget(
-            id = (budgets.size + 1).toString(),
-            name = name,
-            limit = limit,
-            spent = 0.0,
-            period = period,
-            categoryId = categoryId
-        )
-        budgetRepository.saveBudget(newBudget)
-        val data = budgetRepository.getBudgets()
-        _budgets.clear()
-        _budgets.addAll(data)
-        notifyObservers()
+        scope.launch {
+            val newBudget = Budget(
+                id = Uuid.random().toString(), // updated with uiud random to avoid collision
+                name = name,
+                limit = limit,
+                spent = 0.0,
+                period = period,
+                categoryId = categoryId
+            )
+            budgetRepository.saveBudget(newBudget)
+            val data = budgetRepository.getBudgets()
+            _budgets.clear()
+            _budgets.addAll(data)
+            notifyObservers()
+        }
+    }
+
+    fun deleteBudget(budget: Budget) {
+        scope.launch {
+            budgetRepository.deleteBudget(budget)
+            val data = budgetRepository.getBudgets()
+            _budgets.clear()
+            _budgets.addAll(data)
+            notifyObservers()
+        }
+    }
+
+    fun updateBudget(updatedBudget: Budget) {
+        scope.launch {
+            budgetRepository.updateBudget(updatedBudget)
+            val data = budgetRepository.getBudgets()
+            _budgets.clear()
+            _budgets.addAll(data)
+            notifyObservers()
+        }
     }
 
     fun getCategoryOptions() = budgetRepository.getAvailableCategories()
@@ -252,6 +275,21 @@ class Model(
                 )
                 initialExpenses.forEach { expenseRepository.saveExpense(it) }
                 loadExpenses()
+            }
+
+            val currentBudgets = budgetRepository.getBudgets()
+            if (currentBudgets.isEmpty()) {
+                val initialBudgets = listOf(
+                    Budget("business", "Business Expenses", 500.0, 0.0, "Monthly", "business"),
+                    Budget("personal", "Personal Spending", 300.0, 0.0, "Monthly", "personal"),
+                    Budget("dining", "Dining Out", 150.0, 0.0, "Monthly", "dining"),
+                    Budget("fuel", "Fuel & Transport", 200.0, 0.0, "Monthly", "fuel")
+                )
+
+                initialBudgets.forEach {
+                    budgetRepository.saveBudget(it)
+                }
+                loadBudget()
             }
 
             val currentTaxLines = taxRepository.getTaxLines()

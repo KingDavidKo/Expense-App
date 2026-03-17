@@ -43,6 +43,9 @@ fun BudgetPlannerScreen(
     viewModel: BudgetPlannerViewModel
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    var budgetBeingEdited by remember { mutableStateOf<Budget?>(null) }  // edit button per budget card
+    var editedBudgetName by remember { mutableStateOf("") }//Edit dialog (name + limit)
+    var editedBudgetLimit by remember { mutableStateOf("") } // save updates persisted thru latest update flow
 
     LazyColumn( // layout container
         modifier = Modifier
@@ -205,7 +208,15 @@ fun BudgetPlannerScreen(
         //
         //Renders one card per category
         items(uiState.budgets) { budget ->
-            BudgetCategoryCard(budget)
+            BudgetCategoryCard(
+                budget = budget,
+                onEdit = {
+                    budgetBeingEdited = budget
+                    editedBudgetName = budget.name
+                    editedBudgetLimit = budget.limit.toString()
+                },
+                onDelete = { viewModel.deleteBudget(budget) }
+            )
         }
 
         // Insights Card
@@ -309,10 +320,66 @@ fun BudgetPlannerScreen(
             Spacer(modifier = Modifier.height(16.dp))
         }
     }
+// edit check
+    if (budgetBeingEdited != null) {
+        AlertDialog(
+            onDismissRequest = { budgetBeingEdited = null },
+            title = { Text("Edit Budget") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = editedBudgetName,
+                        onValueChange = { editedBudgetName = it },
+                        label = { Text("Budget Name") },
+                        singleLine = true
+                    )
+                    OutlinedTextField(
+                        value = editedBudgetLimit,
+                        onValueChange = { value ->
+                            if (value.isEmpty() || value.matches(Regex("^\\d*\\.?\\d{0,2}$"))) {
+                                editedBudgetLimit = value
+                            }
+                        },
+                        label = { Text("Budget Limit") },
+                        singleLine = true
+                    )
+                }
+            },
+            confirmButton = {
+                val parsedLimit = editedBudgetLimit.toDoubleOrNull()
+                TextButton(
+                    enabled = budgetBeingEdited != null && editedBudgetName.isNotBlank() && parsedLimit != null && parsedLimit > 0,
+                    onClick = {
+                        val currentBudget = budgetBeingEdited ?: return@TextButton
+                        val newLimit = editedBudgetLimit.toDoubleOrNull() ?: return@TextButton
+
+                        viewModel.updateBudget(
+                            currentBudget.copy(
+                                name = editedBudgetName.trim(),
+                                limit = newLimit
+                            )
+                        )
+                        budgetBeingEdited = null
+                    }
+                ) {
+                    Text("Save")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { budgetBeingEdited = null }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
 }
 
 @Composable
-fun BudgetCategoryCard(budget: Budget) {
+fun BudgetCategoryCard(
+    budget: Budget,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit
+) {
     val percentage = (budget.spent / budget.limit) * 100
     val budgetStatus = getBudgetStatus(budget.spent, budget.limit)
     val remaining = budget.limit - budget.spent
@@ -361,6 +428,44 @@ fun BudgetCategoryCard(budget: Budget) {
                     )
                 }
             }
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                TextButton(
+                    onClick = onEdit,
+                    contentPadding = PaddingValues(0.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Edit,
+                        contentDescription = "Edit Budget",
+                        tint = AppColors.Purple600,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = "Edit",
+                        color = AppColors.Purple600,
+                        fontSize = 12.sp
+                    )
+                }
+
+                TextButton(
+                    onClick = onDelete,
+                    contentPadding = PaddingValues(0.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = "Delete Budget",
+                        tint = AppColors.Red600,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = "Delete",
+                        color = AppColors.Red600,
+                        fontSize = 12.sp
+                    )
+                }
+            }
             Spacer(modifier = Modifier.height(12.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -380,7 +485,7 @@ fun BudgetCategoryCard(budget: Budget) {
             }
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Custom progress bar
+            // Custom progress bar (sprint 1)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()

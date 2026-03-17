@@ -46,6 +46,7 @@ fun DashboardScreen(
     onNavigateToReports: () -> Unit = {},
     onNavigateToTaxGuide: () -> Unit = {},
     onNavigateToSettings: () -> Unit = {},
+    onNavigateToExpenseDetail: (Expense) -> Unit = {},
     viewModel: DashboardViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -290,7 +291,7 @@ fun DashboardScreen(
         items(uiState.expenses) { expense ->
             ExpenseCard(
                 expense = expense,
-                onClick = { /* Navigate to expense detail */ }
+                onClick = { onNavigateToExpenseDetail(expense) }
             )
         }
 

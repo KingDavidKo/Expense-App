@@ -42,6 +42,10 @@ fun UploadReceiptScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
+    val imagePicker = rememberImagePickerLauncher { result ->
+        viewModel.onImageCaptured(result.bytes)
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -70,8 +74,8 @@ fun UploadReceiptScreen(
             when (uiState.uploadState) {
                 UploadState.Initial -> {
                     InitialUploadContent(
-                        onCameraClick = { viewModel.startScanning() },
-                        onFileClick = { viewModel.startScanning() }
+                        onCameraClick = { imagePicker.launchCamera() },
+                        onFileClick = { imagePicker.launchGallery() }
                     )
                 }
                 UploadState.Scanning -> {
@@ -83,6 +87,7 @@ fun UploadReceiptScreen(
                             data = data,
                             taxCategories = uiState.taxCategories,
                             budgetCategories = uiState.budgetCategories,
+                            capturedImagePath = uiState.capturedImagePath,
                             onDataChange = { viewModel.updateScannedData(it) },
                             onRescan = { viewModel.rescan() },
                             onSave = {
@@ -291,6 +296,7 @@ private fun ScannedContent(
     data: ScannedReceipt,
     taxCategories: List<String>,
     budgetCategories: List<String>,
+    capturedImagePath: String?,
     onDataChange: (ScannedReceipt) -> Unit,
     onRescan: () -> Unit,
     onSave: () -> Unit
@@ -316,6 +322,27 @@ private fun ScannedContent(
                 fontWeight = FontWeight.Medium,
                 color = AppColors.Green700
             )
+        }
+    }
+
+    // Receipt Image Thumbnail (if available)
+    if (capturedImagePath != null) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White)
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = "Captured Receipt",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Medium
+                )
+                ReceiptImageThumbnail(imagePath = capturedImagePath)
+            }
         }
     }
 
@@ -458,6 +485,9 @@ private fun ScannedContent(
         }
     }
 }
+
+@Composable
+expect fun ReceiptImageThumbnail(imagePath: String, modifier: Modifier = Modifier)
 
 @Composable
 private fun FormField(

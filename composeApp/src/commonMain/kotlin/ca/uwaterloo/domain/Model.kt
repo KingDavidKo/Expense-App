@@ -211,7 +211,8 @@ class Model(
                 amount = receipt.amount,
                 taxCategory = receipt.taxCategory,
                 budgetCategory = receipt.budgetCategory,
-                description = receipt.items.joinToString(", ") { it.name }
+                description = receipt.items.joinToString(", ") { it.name },
+                receiptImagePath = receipt.imagePath
             )
             expenseRepository.saveExpense(newExpense)
             val data = expenseRepository.getExpenses()

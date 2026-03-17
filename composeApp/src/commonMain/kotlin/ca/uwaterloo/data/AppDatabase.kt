@@ -13,7 +13,7 @@ import ca.uwaterloo.data.entity.TaxLineEntity
 
 @Database(
     entities = [ExpenseEntity::class, TaxLineEntity::class, CategoryEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 @ConstructedBy(AppDatabaseConstructor::class)

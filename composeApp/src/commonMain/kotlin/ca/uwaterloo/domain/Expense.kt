@@ -7,5 +7,6 @@ data class Expense(
     val amount: Double,
     val taxCategory: String,
     val budgetCategory: String = "",
-    val description: String
+    val description: String,
+    val receiptImagePath: String? = null
 )

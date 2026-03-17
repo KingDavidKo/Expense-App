@@ -12,5 +12,6 @@ data class ScannedReceipt(
     val taxCategory: String,
     val budgetCategory: String = "",
     val creditCard: String,
-    val items: List<ReceiptItem>
+    val items: List<ReceiptItem>,
+    val imagePath: String? = null
 )

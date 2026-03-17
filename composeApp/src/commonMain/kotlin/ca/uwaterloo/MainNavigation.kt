@@ -54,7 +54,7 @@ fun MainNavigation(model: Model) {
     val exportDataViewModel = remember { ExportDataViewModel(model) }
     val budgetPlannerViewModel = remember { BudgetPlannerViewModel(model) }
     val createBudgetViewModel = remember { CreateBudgetViewModel(model) }
-    val expenseDetailViewModel = remember { ExpenseDetailViewModel() }
+    val expenseDetailViewModel = remember { ExpenseDetailViewModel(model) }
 
     Scaffold(
         bottomBar = {

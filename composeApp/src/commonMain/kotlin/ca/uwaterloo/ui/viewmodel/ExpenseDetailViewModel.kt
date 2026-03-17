@@ -1,17 +1,93 @@
 package ca.uwaterloo.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import ca.uwaterloo.data.ImageStorage
+import ca.uwaterloo.data.createImageStorage
 import ca.uwaterloo.domain.Expense
+import ca.uwaterloo.domain.Model
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
-class ExpenseDetailViewModel : ViewModel() {
+data class ExpenseDetailUiState(
+    val expense: Expense? = null,
+    val isEditing: Boolean = false,
+    val editingExpense: Expense? = null,
+    val taxCategories: List<String> = emptyList(),
+    val budgetCategories: List<String> = emptyList()
+)
 
-    private val _selectedExpense = MutableStateFlow<Expense?>(null)
-    val selectedExpense: StateFlow<Expense?> = _selectedExpense.asStateFlow()
+class ExpenseDetailViewModel(
+    private val model: Model = Model(),
+    private val imageStorage: ImageStorage = createImageStorage()
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(ExpenseDetailUiState())
+    val uiState: StateFlow<ExpenseDetailUiState> = _uiState.asStateFlow()
+
+    init {
+        model.addObserver { updateCategories() }
+        updateCategories()
+    }
+
+    private fun updateCategories() {
+        _uiState.value = _uiState.value.copy(
+            taxCategories = model.getTaxCategories(),
+            budgetCategories = model.getBudgetCategories()
+        )
+    }
 
     fun selectExpense(expense: Expense) {
-        _selectedExpense.value = expense
+        _uiState.value = _uiState.value.copy(
+            expense = expense,
+            isEditing = false,
+            editingExpense = null
+        )
+    }
+
+    fun startEditing() {
+        _uiState.value = _uiState.value.copy(
+            isEditing = true,
+            editingExpense = _uiState.value.expense?.copy()
+        )
+    }
+
+    fun cancelEditing() {
+        _uiState.value = _uiState.value.copy(
+            isEditing = false,
+            editingExpense = null
+        )
+    }
+
+    fun updateEditingExpense(expense: Expense) {
+        _uiState.value = _uiState.value.copy(editingExpense = expense)
+    }
+
+    fun saveEdits() {
+        _uiState.value.editingExpense?.let { edited ->
+            model.updateExpense(edited)
+            _uiState.value = _uiState.value.copy(
+                expense = edited,
+                isEditing = false,
+                editingExpense = null
+            )
+        }
+    }
+
+    @OptIn(ExperimentalUuidApi::class)
+    fun onImageCaptured(imageBytes: ByteArray) {
+        if (imageBytes.isEmpty()) return
+        viewModelScope.launch {
+            val imageId = Uuid.random().toString()
+            val path = imageStorage.saveReceiptImage(imageBytes, imageId)
+            val current = _uiState.value.editingExpense ?: return@launch
+            _uiState.value = _uiState.value.copy(
+                editingExpense = current.copy(receiptImagePath = path)
+            )
+        }
     }
 }

@@ -2,12 +2,15 @@ package ca.uwaterloo.data
 
 import kotlin.test.Test
 import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
 
 class MockTaxRepositoryTest {
     @Test
-    fun mockDataIsNotEmptyTest() {
-        val repo = MockTaxRepository()
-        val data = repo.getTaxLines()
-        assertTrue(data.isNotEmpty())
+    fun mockDataIsNotEmptyTest()  {
+        runBlocking {
+            val repo = MockTaxRepository()
+            val data = repo.getTaxLines()
+            assertTrue(data.isNotEmpty())
+        }
     }
 }

@@ -47,6 +47,7 @@ fun DashboardScreen(
     onNavigateToTaxGuide: () -> Unit = {},
     onNavigateToSettings: () -> Unit = {},
     onNavigateToExpenseDetail: (Expense) -> Unit = {},
+    onNavigateToAllExpenses: () -> Unit = {},
     viewModel: DashboardViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -277,7 +278,7 @@ fun DashboardScreen(
                     fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold
                 )
-                TextButton(onClick = onNavigateToExport) {
+                TextButton(onClick = onNavigateToAllExpenses) {
                     Text(
                         text = "View All",
                         color = AppColors.Blue600,
@@ -287,8 +288,8 @@ fun DashboardScreen(
             }
         }
 
-        // Expense Items
-        items(uiState.expenses) { expense ->
+        // Expense Items (max 5 on dashboard)
+        items(uiState.expenses.take(5)) { expense ->
             ExpenseCard(
                 expense = expense,
                 onClick = { onNavigateToExpenseDetail(expense) }

@@ -17,6 +17,7 @@ import ca.uwaterloo.domain.Expense
 import ca.uwaterloo.domain.Model
 import ca.uwaterloo.ui.CreateBudgetScreen
 import ca.uwaterloo.ui.DashboardScreen
+import ca.uwaterloo.ui.AllExpensesScreen
 import ca.uwaterloo.ui.ExpenseDetailScreen
 import ca.uwaterloo.ui.ExportDataScreen
 import ca.uwaterloo.ui.LoginScreen
@@ -40,7 +41,8 @@ enum class Screen {
     Budget,
     Export, // Sub-page
     CreateBudget, // Sub-page
-    ExpenseDetail // Sub-page
+    ExpenseDetail, // Sub-page
+    AllExpenses // Sub-page
 }
 
 @Composable
@@ -57,7 +59,7 @@ fun MainNavigation(model: Model) {
     Scaffold(
         bottomBar = {
             // Only show bottom bar on the main tabs (not on sub-pages)
-            if (currentScreen != Screen.Export && currentScreen != Screen.Upload && currentScreen != Screen.CreateBudget && currentScreen != Screen.Login && currentScreen != Screen.ExpenseDetail) {
+            if (currentScreen != Screen.Export && currentScreen != Screen.Upload && currentScreen != Screen.CreateBudget && currentScreen != Screen.Login && currentScreen != Screen.ExpenseDetail && currentScreen != Screen.AllExpenses) {
                 NavigationBar(
                     containerColor = Color.White
                 ) {
@@ -106,6 +108,7 @@ fun MainNavigation(model: Model) {
                         expenseDetailViewModel.selectExpense(expense)
                         currentScreen = Screen.ExpenseDetail
                     },
+                    onNavigateToAllExpenses = { currentScreen = Screen.AllExpenses },
                     viewModel = dashboardViewModel
                 )
                 Screen.Export -> ExportDataScreen(
@@ -131,6 +134,14 @@ fun MainNavigation(model: Model) {
                 Screen.ExpenseDetail -> ExpenseDetailScreen(
                     onBack = { currentScreen = Screen.Home },
                     viewModel = expenseDetailViewModel
+                )
+                Screen.AllExpenses -> AllExpensesScreen(
+                    onBack = { currentScreen = Screen.Home },
+                    onExpenseClick = { expense ->
+                        expenseDetailViewModel.selectExpense(expense)
+                        currentScreen = Screen.ExpenseDetail
+                    },
+                    viewModel = dashboardViewModel
                 )
             }
         }

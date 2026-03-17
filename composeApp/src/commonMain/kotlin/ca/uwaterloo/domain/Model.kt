@@ -178,10 +178,11 @@ class Model(
         return getBudgetsWithActualSpent().sumOf { it.spent }
     }
 
+    @OptIn(ExperimentalUuidApi::class)
     fun addBudget(name: String, limit: Double, period: String, categoryId: String) {
         scope.launch {
             val newBudget = Budget(
-                id = (budgets.size + 1).toString(),
+                id = Uuid.random().toString(), // updated with uiud random to avoid collision
                 name = name,
                 limit = limit,
                 spent = 0.0,

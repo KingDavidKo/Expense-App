@@ -13,9 +13,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import ca.uwaterloo.domain.Expense
 import ca.uwaterloo.domain.Model
 import ca.uwaterloo.ui.CreateBudgetScreen
 import ca.uwaterloo.ui.DashboardScreen
+import ca.uwaterloo.ui.AllExpensesScreen
+import ca.uwaterloo.ui.ExpenseDetailScreen
 import ca.uwaterloo.ui.ExportDataScreen
 import ca.uwaterloo.ui.LoginScreen
 import ca.uwaterloo.ui.UploadReceiptScreen
@@ -24,6 +27,7 @@ import ca.uwaterloo.ui.viewmodel.BudgetPlannerViewModel
 import ca.uwaterloo.ui.viewmodel.CategoriesViewModel
 import ca.uwaterloo.ui.viewmodel.CreateBudgetViewModel
 import ca.uwaterloo.ui.viewmodel.DashboardViewModel
+import ca.uwaterloo.ui.viewmodel.ExpenseDetailViewModel
 import ca.uwaterloo.ui.viewmodel.ExportDataViewModel
 import ca.uwaterloo.ui.viewmodel.UploadReceiptViewModel
 
@@ -36,7 +40,9 @@ enum class Screen {
     Categories,
     Budget,
     Export, // Sub-page
-    CreateBudget // Sub-page
+    CreateBudget, // Sub-page
+    ExpenseDetail, // Sub-page
+    AllExpenses // Sub-page
 }
 
 @Composable
@@ -48,11 +54,12 @@ fun MainNavigation(model: Model) {
     val exportDataViewModel = remember { ExportDataViewModel(model) }
     val budgetPlannerViewModel = remember { BudgetPlannerViewModel(model) }
     val createBudgetViewModel = remember { CreateBudgetViewModel(model) }
+    val expenseDetailViewModel = remember { ExpenseDetailViewModel(model) }
 
     Scaffold(
         bottomBar = {
             // Only show bottom bar on the main tabs (not on sub-pages)
-            if (currentScreen != Screen.Export && currentScreen != Screen.Upload && currentScreen != Screen.CreateBudget && currentScreen != Screen.Login) {
+            if (currentScreen != Screen.Export && currentScreen != Screen.Upload && currentScreen != Screen.CreateBudget && currentScreen != Screen.Login && currentScreen != Screen.ExpenseDetail && currentScreen != Screen.AllExpenses) {
                 NavigationBar(
                     containerColor = Color.White
                 ) {
@@ -97,6 +104,11 @@ fun MainNavigation(model: Model) {
                     onNavigateToReports = { /* TODO: Navigate to Reports */ },
                     onNavigateToTaxGuide = { /* TODO: Navigate to Tax Guide */ },
                     onNavigateToSettings = { /* TODO: Navigate to Settings */ },
+                    onNavigateToExpenseDetail = { expense ->
+                        expenseDetailViewModel.selectExpense(expense)
+                        currentScreen = Screen.ExpenseDetail
+                    },
+                    onNavigateToAllExpenses = { currentScreen = Screen.AllExpenses },
                     viewModel = dashboardViewModel
                 )
                 Screen.Export -> ExportDataScreen(
@@ -118,6 +130,18 @@ fun MainNavigation(model: Model) {
                 Screen.CreateBudget -> CreateBudgetScreen(
                     onBack = { currentScreen = Screen.Budget },
                     viewModel = createBudgetViewModel
+                )
+                Screen.ExpenseDetail -> ExpenseDetailScreen(
+                    onBack = { currentScreen = Screen.Home },
+                    viewModel = expenseDetailViewModel
+                )
+                Screen.AllExpenses -> AllExpensesScreen(
+                    onBack = { currentScreen = Screen.Home },
+                    onExpenseClick = { expense ->
+                        expenseDetailViewModel.selectExpense(expense)
+                        currentScreen = Screen.ExpenseDetail
+                    },
+                    viewModel = dashboardViewModel
                 )
             }
         }

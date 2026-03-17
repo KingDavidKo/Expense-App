@@ -1,6 +1,7 @@
 package ca.uwaterloo.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -13,6 +14,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -85,15 +89,54 @@ fun ExportDataScreen(
 
                 // Date Picker Row
                 item {
+                    var showStartPicker by remember { mutableStateOf(false) }
+                    var showEndPicker by remember { mutableStateOf(false) }
+
                     Text("Export Period", fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        DateBox(uiState.startDate)
+                        DateBox(
+                            date = uiState.startDate,
+                            onClick = { showStartPicker = true },
+                            modifier = Modifier.weight(1f)
+                        )
                         Text("to", fontSize = 14.sp, color = AppColors.Gray500)
-                        DateBox(uiState.endDate)
+                        DateBox(
+                            date = uiState.endDate,
+                            onClick = { showEndPicker = true },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+
+                    if (showStartPicker) {
+                        DatePickerModal(
+                            onDateSelected = { millis ->
+                                millis?.let {
+                                    viewModel.updateDateRange(
+                                        startDate = formatDateFromMillis(it),
+                                        endDate = uiState.endDate
+                                    )
+                                }
+                            },
+                            onDismiss = { showStartPicker = false }
+                        )
+                    }
+
+                    if (showEndPicker) {
+                        DatePickerModal(
+                            onDateSelected = { millis ->
+                                millis?.let {
+                                    viewModel.updateDateRange(
+                                        startDate = uiState.startDate,
+                                        endDate = formatDateFromMillis(it)
+                                    )
+                                }
+                            },
+                            onDismiss = { showEndPicker = false }
+                        )
                     }
                 }
 
@@ -182,8 +225,9 @@ fun TaxLineCard(line: TaxLine) {
 
 // Date Boxes for filtering
 @Composable
-fun DateBox(date: String) {
+fun DateBox(date: String, onClick: () -> Unit = {}, modifier: Modifier = Modifier) {
     Surface(
+        modifier = modifier.clickable(onClick = onClick),
         border = BorderStroke(1.dp, AppColors.BorderLight),
         shape = RoundedCornerShape(8.dp),
         color = Color.White
@@ -194,7 +238,64 @@ fun DateBox(date: String) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(date, fontSize = 14.sp, color = Color.Black)
+            Spacer(Modifier.width(8.dp))
             Icon(Icons.Default.CalendarMonth, null, modifier = Modifier.size(18.dp), tint = AppColors.Gray500)
         }
     }
 }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DatePickerModal(
+    onDateSelected: (Long?) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val datePickerState = rememberDatePickerState()
+
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(onClick = {
+                onDateSelected(datePickerState.selectedDateMillis)
+                onDismiss()
+            }) {
+                Text("OK")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        }
+    ) {
+        DatePicker(state = datePickerState)
+    }
+}
+
+private fun formatDateFromMillis(millis: Long): String {
+    // convert epoch millis (UTC) to MM/dd/yyyy
+    val totalDays = millis / 86400000
+    // simple date calculation from epoch days
+    var remaining = totalDays.toInt()
+    var year = 1970
+    while (true) {
+        val daysInYear = if (isLeapYear(year)) 366 else 365
+        if (remaining < daysInYear) break
+        remaining -= daysInYear
+        year++
+    }
+    val monthDays = intArrayOf(31,
+        if (isLeapYear(year)) 29 else 28,
+        31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+    var month = 0
+    while (month < 12 && remaining >= monthDays[month]) {
+        remaining -= monthDays[month]
+        month++
+    }
+    val day = remaining + 1
+    month += 1
+    return "${month.toString().padStart(2, '0')}/${day.toString().padStart(2, '0')}/$year"
+}
+
+private fun isLeapYear(year: Int): Boolean =
+    (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)

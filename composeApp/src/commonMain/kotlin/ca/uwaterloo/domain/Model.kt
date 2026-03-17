@@ -124,6 +124,16 @@ class Model(
         return _expenses.filter { it.taxCategory == "personal" }.sumOf { it.amount }
     }
 
+    fun updateExpense(expense: Expense) {
+        scope.launch {
+            expenseRepository.saveExpense(expense)
+            val data = expenseRepository.getExpenses()
+            _expenses.clear()
+            _expenses.addAll(data)
+            notifyObservers()
+        }
+    }
+
     fun deleteExpense(expense: Expense) {
         scope.launch {
             expenseRepository.deleteExpense(expense)
@@ -234,7 +244,8 @@ class Model(
                 amount = receipt.amount,
                 taxCategory = receipt.taxCategory,
                 budgetCategory = receipt.budgetCategory,
-                description = receipt.items.joinToString(", ") { it.name }
+                description = receipt.items.joinToString(", ") { it.name },
+                receiptImagePath = receipt.imagePath
             )
             expenseRepository.saveExpense(newExpense)
             val data = expenseRepository.getExpenses()

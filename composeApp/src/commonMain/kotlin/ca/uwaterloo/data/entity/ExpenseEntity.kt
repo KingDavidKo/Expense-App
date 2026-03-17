@@ -12,7 +12,8 @@ data class ExpenseEntity(
     val merchant: String,
     val amount: Double,
     val budgetCategory: String,
-    val description: String
+    val description: String,
+    val receiptImagePath: String? = null
 )
 
 fun ExpenseEntity.toDomain() = Expense(
@@ -22,7 +23,8 @@ fun ExpenseEntity.toDomain() = Expense(
     amount = amount,
     taxCategory = taxCategoryId,
     budgetCategory = budgetCategory,
-    description = description
+    description = description,
+    receiptImagePath = receiptImagePath
 )
 
 fun Expense.toEntity() = ExpenseEntity(
@@ -32,5 +34,6 @@ fun Expense.toEntity() = ExpenseEntity(
     merchant = merchant,
     amount = amount,
     budgetCategory = budgetCategory,
-    description = description
+    description = description,
+    receiptImagePath = receiptImagePath
 )

@@ -27,7 +27,7 @@ class MockBudgetRepository : BudgetRepository {
     }
 
     override suspend fun deleteBudget(budget: Budget) {
-        budgets.removeIf { it.id == budget.id }
+        budgets.removeAll { it.id == budget.id }
     }
 
     override fun getAvailableCategories(): List<BudgetCategoryOption> = listOf(

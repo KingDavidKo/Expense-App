@@ -1,14 +1,18 @@
 package ca.uwaterloo.domain
 
 import ca.uwaterloo.data.MockTaxRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class ModelTest {
+    private val testScope = CoroutineScope(Dispatchers.Unconfined)
+
     @Test
     fun totalDeductibleCalculationTest () {
-        val model = Model(MockTaxRepository())
+        val model = Model(MockTaxRepository(), scope = testScope)
         model.loadTaxLines()
 
         val total = model.getTotalDeductible()
@@ -17,7 +21,7 @@ class ModelTest {
 
     @Test
     fun totalReceiptCountTest() {
-        val model = Model(MockTaxRepository())
+        val model = Model(MockTaxRepository(), scope = testScope)
         model.loadTaxLines()
 
         assertEquals(34, model.getTotalReceiptCount())
@@ -25,7 +29,7 @@ class ModelTest {
 
     @Test
     fun observerNotificationTest() {
-        val model = Model(MockTaxRepository())
+        val model = Model(MockTaxRepository(), scope = testScope)
 
         var wasNotified = false
 
@@ -36,7 +40,7 @@ class ModelTest {
 
     @Test
     fun outputCSVTest() {
-        val model = Model(MockTaxRepository())
+        val model = Model(MockTaxRepository(), scope = testScope)
         model.loadTaxLines()
         val csv = model.generateCSVData()
 
@@ -46,7 +50,7 @@ class ModelTest {
 
     @Test
     fun addBudgetAndNotificationTest() {
-        val model = Model(MockTaxRepository())
+        val model = Model(MockTaxRepository(), scope = testScope)
         model.loadBudget()
 
         val initialCount = model.budgets.size

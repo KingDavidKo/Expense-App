@@ -13,6 +13,4 @@ interface CategoryDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertCategories(newCategories: List<CategoryEntity>)
-    @Query("DELETE FROM categories")
-    suspend fun deleteAll()
 }

@@ -13,7 +13,4 @@ interface TaxLineDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertTaxLines(lines: List<TaxLineEntity>)
-
-    @Query("DELETE FROM tax_lines")
-    suspend fun deleteAll()
 }

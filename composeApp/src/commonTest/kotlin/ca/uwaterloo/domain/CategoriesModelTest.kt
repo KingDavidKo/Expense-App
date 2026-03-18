@@ -5,6 +5,8 @@ import ca.uwaterloo.data.MockExpenseRepository
 import ca.uwaterloo.data.MockReceiptRepository
 import ca.uwaterloo.data.MockTaxRepository
 import ca.uwaterloo.domain.Model
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -12,13 +14,15 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class CategoriesViewModelTest {
+    private val testScope = CoroutineScope(Dispatchers.Unconfined)
 
     @Test
     fun initialState_isPopulatedFromModelExpenses() {
         val model = Model(
             taxRepository = MockTaxRepository(),
             expenseRepository = MockExpenseRepository(),
-            receiptRepository = MockReceiptRepository()
+            receiptRepository = MockReceiptRepository(),
+            scope = testScope
         )
 
         val vm = CategoriesViewModel(model)
@@ -32,7 +36,8 @@ class CategoriesViewModelTest {
         val model = Model(
             taxRepository = MockTaxRepository(),
             expenseRepository = MockExpenseRepository(),
-            receiptRepository = MockReceiptRepository()
+            receiptRepository = MockReceiptRepository(),
+            scope = testScope
         )
         val vm = CategoriesViewModel(model)
 
@@ -59,7 +64,8 @@ class CategoriesViewModelTest {
         val model = Model(
             taxRepository = MockTaxRepository(),
             expenseRepository = MockExpenseRepository(),
-            receiptRepository = MockReceiptRepository()
+            receiptRepository = MockReceiptRepository(),
+            scope = testScope
         )
         val vm = CategoriesViewModel(model)
 

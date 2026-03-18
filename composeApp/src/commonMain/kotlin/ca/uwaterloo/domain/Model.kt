@@ -12,6 +12,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
+import ca.uwaterloo.data.SupabaseAuthRepository
+
 
 class Model(
     private val taxRepository: TaxRepository = MockTaxRepository(),
@@ -19,6 +21,7 @@ class Model(
     private val expenseRepository: ExpenseRepository = MockExpenseRepository(),
     private val receiptRepository: ReceiptRepository = MockReceiptRepository(),
     private val categoryRepository: CategoryRepository = MockCategoryRepository(),
+    private val authRepository: AuthRepository = SupabaseAuthRepository(),
     private val scope: CoroutineScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 ) {
     private var _taxLines = mutableStateListOf<TaxLine>()
@@ -258,6 +261,16 @@ class Model(
     fun getTaxCategories(): List<String> = _categories.map { it.name }
 
     fun getBudgetCategories(): List<String> = _budgets.map { it.name }
+
+    // Supabase login
+    suspend fun login(email: String, password: String): Boolean {
+        return authRepository.login(email, password)
+    }
+
+    // Supabase signup
+    suspend fun signUp(email: String, password: String): Boolean {
+        return authRepository.signUp(email, password)
+    }
 
 
     fun seedDatabase() {

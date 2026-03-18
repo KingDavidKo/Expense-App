@@ -11,6 +11,7 @@ plugins {
     alias(libs.plugins.androidx.room)
 }
 
+@Suppress("DEPRECATION")
 kotlin {
     androidTarget {
         compilerOptions {
@@ -35,7 +36,10 @@ kotlin {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.androidx.activity.compose)
             implementation(libs.androidx.appcompat)
+            // Specific Ktor engine for Android
+            implementation("io.ktor:ktor-client-android:3.0.3")
         }
+
         commonMain.dependencies {
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
@@ -45,18 +49,28 @@ kotlin {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
-            // For some reason the regular icon import ain't working (this was recommended by IntelliJ),
-            // probably will switch out with Google's. Original: import androidx.compose.material.icons
             implementation("org.jetbrains.compose.material:material-icons-extended:1.7.3")
             implementation(libs.androidx.room.runtime)
             implementation(libs.androidx.sqlite.bundled)
+
+            // Supabase Dependencies
+            implementation(project.dependencies.platform("io.github.jan-tennert.supabase:bom:3.0.0"))
+            implementation("io.github.jan-tennert.supabase:auth-kt")
+            implementation("io.github.jan-tennert.supabase:postgrest-kt")
+
+            // Core Ktor (Must match the version used in androidMain)
+            implementation("io.ktor:ktor-client-core:3.0.3")
         }
+
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+            implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.1")
         }
+
         jvmMain.dependencies {
             implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutinesSwing)
+            implementation("io.ktor:ktor-client-java:3.0.3")
         }
     }
 }

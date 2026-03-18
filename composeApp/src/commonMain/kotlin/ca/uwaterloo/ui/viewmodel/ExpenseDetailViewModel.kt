@@ -78,6 +78,13 @@ class ExpenseDetailViewModel(
         }
     }
 
+    fun deleteExpense(onDeleted: () -> Unit) {
+        _uiState.value.expense?.let { expense ->
+            model.deleteExpense(expense)
+            onDeleted()
+        }
+    }
+
     @OptIn(ExperimentalUuidApi::class)
     fun onImageCaptured(imageBytes: ByteArray) {
         if (imageBytes.isEmpty()) return

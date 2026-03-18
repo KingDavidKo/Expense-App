@@ -399,7 +399,7 @@ fun ExpenseCard(
                         fontWeight = FontWeight.Medium
                     )
                     Spacer(modifier = Modifier.height(4.dp))
-                    CategoryBadge(category = expense.taxCategory)
+                    BudgetCategoryBadge(category = expense.budgetCategory)
                 }
                 Spacer(modifier = Modifier.width(8.dp))
             }
@@ -423,6 +423,32 @@ fun CategoryBadge(category: String) {
     ) {
         Text(
             text = category.replaceFirstChar { it.uppercase() },
+            fontSize = 12.sp,
+            color = textColor,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+        )
+    }
+}
+
+@Composable
+fun BudgetCategoryBadge(category: String) {
+    val (backgroundColor, textColor) = when (category) {
+        "Business Expenses" -> AppColors.Green100 to AppColors.Green700
+        "Personal Spending" -> AppColors.Orange100 to AppColors.Orange700
+        "Dining Out" -> AppColors.Green100 to AppColors.Green700
+        "Fuel & Transport" -> AppColors.Purple100 to AppColors.Purple600
+        "Groceries" -> AppColors.Blue100 to AppColors.Blue600
+        "Entertainment" -> AppColors.Orange100 to AppColors.Orange700
+        "Utilities" -> AppColors.Gray100 to AppColors.Gray700
+        "Healthcare" -> AppColors.Red600.copy(alpha = 0.15f) to AppColors.Red600
+        else -> AppColors.Gray100 to AppColors.Gray700
+    }
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = backgroundColor
+    ) {
+        Text(
+            text = category,
             fontSize = 12.sp,
             color = textColor,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)

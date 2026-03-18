@@ -19,13 +19,23 @@ kotlin {
         }
     }
 
+    // TODO: sprint 4 implement ios xcode module build
+    val iosLinkingEnabled = findProperty("ios.linking")?.toString()?.toBoolean()
+        ?: (System.getenv("XCODE_AVAILABLE")?.toBoolean() ?: false)
+
     listOf(
         iosArm64(),
         iosSimulatorArm64()
     ).forEach { iosTarget ->
-        iosTarget.binaries.framework {
-            baseName = "ComposeApp"
-            isStatic = true
+        if (iosLinkingEnabled) {
+            iosTarget.binaries.framework {
+                baseName = "ComposeApp"
+                isStatic = true
+            }
+        } else {
+            iosTarget.binaries.all {
+                linkTaskProvider.configure { enabled = false }
+            }
         }
     }
 

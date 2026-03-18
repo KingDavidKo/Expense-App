@@ -38,6 +38,7 @@ fun ExpenseDetailScreen(
     val uiState by viewModel.uiState.collectAsState()
     val isEditing = uiState.isEditing
     val expense = if (isEditing) uiState.editingExpense else uiState.expense
+    var showDeleteDialog by remember { mutableStateOf(false) }
 
     val imagePicker = rememberImagePickerLauncher { result ->
         viewModel.onImageCaptured(result.bytes)
@@ -70,6 +71,13 @@ fun ExpenseDetailScreen(
                     if (!isEditing) {
                         IconButton(onClick = { viewModel.startEditing() }) {
                             Icon(Icons.Default.Edit, contentDescription = "Edit")
+                        }
+                        IconButton(onClick = { showDeleteDialog = true }) {
+                            Icon(
+                                Icons.Default.Delete,
+                                contentDescription = "Delete",
+                                tint = AppColors.Red600
+                            )
                         }
                     }
                 },
@@ -106,6 +114,29 @@ fun ExpenseDetailScreen(
                 }
             }
         }
+    }
+
+    if (showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            title = { Text("Delete Expense") },
+            text = { Text("Are you sure you want to delete this expense? This action cannot be undone.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteDialog = false
+                        viewModel.deleteExpense { onBack() }
+                    }
+                ) {
+                    Text("Delete", color = AppColors.Red600)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
     }
 }
 

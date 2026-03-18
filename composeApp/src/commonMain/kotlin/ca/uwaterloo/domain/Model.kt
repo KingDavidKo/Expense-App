@@ -212,7 +212,18 @@ class Model(
 
     fun deleteBudget(budget: Budget) {
         scope.launch {
+            val affectedExpenses = _expenses.filter { it.budgetCategory == budget.name }
+            for (expense in affectedExpenses) {
+                val updated = expense.copy(budgetCategory = "Not assigned a budget")
+                expenseRepository.saveExpense(updated)
+            }
+
             budgetRepository.deleteBudget(budget)
+
+            val expenseData = expenseRepository.getExpenses()
+            _expenses.clear()
+            _expenses.addAll(expenseData)
+
             val data = budgetRepository.getBudgets()
             _budgets.clear()
             _budgets.addAll(data)

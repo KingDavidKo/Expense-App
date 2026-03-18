@@ -96,7 +96,39 @@ cleared up merge conflicts and fixed logic flaws in budget size and calculations
 fixed any remaining issues
 ongoing preparation for sprint 2 demo
 
+Mar 4
+Agenda: presentation 
+Present: al
+presented to TA,
+fixed ad hoc issues like category linking
 
+Mar 9
+Agenda: Sprint 3 discussion 
+Present: all
+discussed the technical requirements of sprint 3 such as setting up supabase, more test coverage
+had a discussion on the TA's feedback and its incorporation into sprint 3
+
+Mar 11
+Agenda: delegation of tasks
+Present: all
+setup login page (amanbir)
+setup local database (david)
+upload image feature (marco)
+setup login UI + budget insert/edit/delete/persistence flow (Devin)
+The team Implemented various feedbacks from the TA such as editing budget page, date modification of exports etc...
+
+Mar 16
+Agenda: resolving merge conflicts and technical issues
+Present: all
+Devin resolved issues surrounding persistence of app after quitting
+Marco set up the camera and image storage for reciepts
+David created tests for additional changes and resolved merge conflicts
+Amanbir resolved the login authentication issues
+
+Mar 18
+Agenda: presentation for sprint 3
+Present: all
+Present sprint 3 to TA and implement feedbacks (if any) before submission deadline at 6pm.
 
 
 

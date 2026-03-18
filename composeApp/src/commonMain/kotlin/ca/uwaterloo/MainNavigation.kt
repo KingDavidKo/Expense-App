@@ -30,7 +30,7 @@ import ca.uwaterloo.ui.viewmodel.DashboardViewModel
 import ca.uwaterloo.ui.viewmodel.ExpenseDetailViewModel
 import ca.uwaterloo.ui.viewmodel.ExportDataViewModel
 import ca.uwaterloo.ui.viewmodel.UploadReceiptViewModel
-
+import ca.uwaterloo.ui.viewmodel.LoginViewModel
 
 // Tabs
 enum class Screen {
@@ -55,6 +55,7 @@ fun MainNavigation(model: Model) {
     val budgetPlannerViewModel = remember { BudgetPlannerViewModel(model) }
     val createBudgetViewModel = remember { CreateBudgetViewModel(model) }
     val expenseDetailViewModel = remember { ExpenseDetailViewModel(model) }
+    val loginViewModel = remember { LoginViewModel(model) }
 
     Scaffold(
         bottomBar = {
@@ -96,7 +97,8 @@ fun MainNavigation(model: Model) {
         Box(modifier = Modifier.padding(innerPadding)) {
             when (currentScreen) {
                 Screen.Login -> LoginScreen(
-                    onLoginSuccess = { currentScreen = Screen.Home }
+                    onLoginSuccess = { currentScreen = Screen.Home },
+                    viewModel = loginViewModel
                 )
                 Screen.Home -> DashboardScreen(
                     onNavigateToExport = { currentScreen = Screen.Export },

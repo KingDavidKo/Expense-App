@@ -54,7 +54,7 @@ fun LoginScreen(
             value = uiState.username,
             onValueChange = viewModel::updateUsername,
             modifier = Modifier.fillMaxWidth(),
-            label = { Text("Username") },
+            label = { Text("Email") },
             singleLine = true,
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Text,
@@ -91,18 +91,54 @@ fun LoginScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        uiState.errorMessage?.let {
+            Text(
+                text = it,
+                color = Color.Red
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+        }
+
+        uiState.successMessage?.let {
+            Text(
+                text = it,
+                color = Color(0xFF2E7D32)
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+        }
+
         Button(
-            onClick = onLoginSuccess,
+            onClick = { viewModel.login(onLoginSuccess) },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp),
-            enabled = uiState.username.isNotBlank() && uiState.password.isNotBlank(),
+            enabled = uiState.username.isNotBlank() &&
+                    uiState.password.isNotBlank() &&
+                    !uiState.isLoading,
             colors = ButtonDefaults.buttonColors(
                 containerColor = AppColors.Blue600,
                 contentColor = Color.White
             )
         ) {
-            Text("Log In")
+            Text(if (uiState.isLoading) "Logging In..." else "Log In")
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Button(
+            onClick = { viewModel.signUp() },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp),
+            enabled = uiState.username.isNotBlank() &&
+                    uiState.password.isNotBlank() &&
+                    !uiState.isLoading,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = AppColors.Gray500,
+                contentColor = Color.White
+            )
+        ) {
+            Text("Create Account")
         }
     }
 }

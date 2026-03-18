@@ -1,0 +1,35 @@
+package ca.uwaterloo.data
+
+
+import ca.uwaterloo.domain.AuthRepository
+import io.github.jan.supabase.auth.auth
+import io.github.jan.supabase.auth.providers.builtin.Email
+
+class SupabaseAuthRepository : AuthRepository {
+
+    override suspend fun login(email: String, password: String): Boolean {
+        return try {
+            SupabaseClient.client.auth.signInWith(Email) {
+                this.email = email
+                this.password = password
+            }
+            true
+        } catch (e: Exception) {
+            println("SUPABASE LOGIN ERROR: ${e.message}")
+            false
+        }
+    }
+
+    override suspend fun signUp(email: String, password: String): Boolean {
+        return try {
+            SupabaseClient.client.auth.signUpWith(Email) {
+                this.email = email
+                this.password = password
+            }
+            true
+        } catch (e: Exception) {
+            println("SUPABASE SIGNUP ERROR: ${e.message}")
+            false
+        }
+    }
+}

@@ -21,6 +21,8 @@ import ca.uwaterloo.ui.AllExpensesScreen
 import ca.uwaterloo.ui.ExpenseDetailScreen
 import ca.uwaterloo.ui.ExportDataScreen
 import ca.uwaterloo.ui.LoginScreen
+import ca.uwaterloo.ui.ResetPasswordScreen
+import ca.uwaterloo.ui.SignupScreen
 import ca.uwaterloo.ui.UploadReceiptScreen
 import ca.uwaterloo.ui.CategoriesScreen
 import ca.uwaterloo.ui.viewmodel.BudgetPlannerViewModel
@@ -35,6 +37,8 @@ import ca.uwaterloo.ui.viewmodel.LoginViewModel
 // Tabs
 enum class Screen {
     Login,
+    Signup,
+    ResetPassword,
     Home,
     Upload,
     Categories,
@@ -60,7 +64,7 @@ fun MainNavigation(model: Model) {
     Scaffold(
         bottomBar = {
             // Only show bottom bar on the main tabs (not on sub-pages)
-            if (currentScreen != Screen.Export && currentScreen != Screen.Upload && currentScreen != Screen.CreateBudget && currentScreen != Screen.Login && currentScreen != Screen.ExpenseDetail && currentScreen != Screen.AllExpenses) {
+            if (currentScreen != Screen.Export && currentScreen != Screen.Upload && currentScreen != Screen.CreateBudget && currentScreen != Screen.Login && currentScreen != Screen.Signup && currentScreen != Screen.ResetPassword && currentScreen != Screen.ExpenseDetail && currentScreen != Screen.AllExpenses) {
                 NavigationBar(
                     containerColor = Color.White
                 ) {
@@ -98,7 +102,17 @@ fun MainNavigation(model: Model) {
             when (currentScreen) {
                 Screen.Login -> LoginScreen(
                     onLoginSuccess = { currentScreen = Screen.Home },
+                    onNavigateToSignup = { currentScreen = Screen.Signup },
+                    onNavigateToResetPassword = { currentScreen = Screen.ResetPassword },
                     viewModel = loginViewModel
+                )
+                Screen.Signup -> SignupScreen(
+                    onBackToLogin = { currentScreen = Screen.Login },
+                    onCreateAccount = { _, _ -> currentScreen = Screen.Login }
+                )
+                Screen.ResetPassword -> ResetPasswordScreen(
+                    onBackToLogin = { currentScreen = Screen.Login },
+                    onSendResetLink = { }
                 )
                 Screen.Home -> DashboardScreen(
                     onNavigateToExport = { currentScreen = Screen.Export },

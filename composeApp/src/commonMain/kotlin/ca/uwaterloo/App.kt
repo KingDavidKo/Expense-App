@@ -3,6 +3,7 @@ package ca.uwaterloo
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import ca.uwaterloo.data.GeminiReceiptScanningService
 import ca.uwaterloo.data.RoomBudgetRepository
 import ca.uwaterloo.data.RoomCategoryRepository
 import ca.uwaterloo.data.RoomExpenseRepository
@@ -24,11 +25,13 @@ fun App() {
         val budgetRepo = RoomBudgetRepository(budgetDao)
         val categoryDao = database.categoryDao()
         val categoryRepo = RoomCategoryRepository(categoryDao)
+        val receiptScanningService = GeminiReceiptScanningService()
         Model(
             expenseRepository = expenseRepo,
             taxRepository = taxRepo,
             budgetRepository = budgetRepo,
             categoryRepository = categoryRepo,
+            receiptScanningService = receiptScanningService,
         )
     }
 

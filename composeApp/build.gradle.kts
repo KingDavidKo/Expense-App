@@ -1,5 +1,6 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -9,6 +10,7 @@ plugins {
     alias(libs.plugins.composeHotReload)
     alias(libs.plugins.ksp)
     alias(libs.plugins.androidx.room)
+    alias(libs.plugins.kotlinx.serialization)
 }
 
 @Suppress("DEPRECATION")
@@ -47,7 +49,7 @@ kotlin {
             implementation(libs.androidx.activity.compose)
             implementation(libs.androidx.appcompat)
             // Specific Ktor engine for Android
-            implementation("io.ktor:ktor-client-android:3.0.3")
+            implementation(libs.ktor.client.android)
         }
 
         commonMain.dependencies {
@@ -68,8 +70,11 @@ kotlin {
             implementation("io.github.jan-tennert.supabase:auth-kt")
             implementation("io.github.jan-tennert.supabase:postgrest-kt")
 
-            // Core Ktor (Must match the version used in androidMain)
-            implementation("io.ktor:ktor-client-core:3.0.3")
+            // Ktor HTTP Client
+            implementation(libs.ktor.client.core)
+            implementation(libs.ktor.client.content.negotiation)
+            implementation(libs.ktor.serialization.kotlinx.json)
+            implementation(libs.kotlinx.serialization.json)
         }
 
         commonTest.dependencies {
@@ -77,12 +82,44 @@ kotlin {
             implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.1")
         }
 
+        iosMain.dependencies {
+            implementation(libs.ktor.client.darwin)
+        }
+
         jvmMain.dependencies {
             implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutinesSwing)
-            implementation("io.ktor:ktor-client-java:3.0.3")
+            implementation(libs.ktor.client.java)
         }
     }
+}
+
+// Generate API config from local.properties
+val generateApiConfig by tasks.registering {
+    val propsFile = rootProject.file("local.properties")
+    val outputDir = layout.buildDirectory.dir("generated/apiconfig/kotlin")
+
+    inputs.file(propsFile).optional()
+    outputs.dir(outputDir)
+
+    doLast {
+        val props = Properties()
+        if (propsFile.exists()) props.load(propsFile.inputStream())
+        val key = props.getProperty("GEMINI_API_KEY", "")
+        val file = outputDir.get().file("ca/uwaterloo/data/GeneratedApiConfig.kt").asFile
+        file.parentFile.mkdirs()
+        file.writeText(buildString {
+            appendLine("package ca.uwaterloo.data")
+            appendLine()
+            appendLine("object GeneratedApiConfig {")
+            appendLine("    const val GEMINI_API_KEY = \"${key}\"")
+            appendLine("}")
+        })
+    }
+}
+
+kotlin.sourceSets.commonMain {
+    kotlin.srcDir(generateApiConfig.map { layout.buildDirectory.dir("generated/apiconfig/kotlin").get() })
 }
 
 android {

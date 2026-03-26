@@ -4,6 +4,7 @@ import androidx.compose.runtime.mutableStateListOf
 import ca.uwaterloo.data.MockCategoryRepository
 import ca.uwaterloo.data.MockExpenseRepository
 import ca.uwaterloo.data.MockReceiptRepository
+import ca.uwaterloo.data.MockReceiptScanningService
 import ca.uwaterloo.data.MockTaxRepository
 import ca.uwaterloo.data.MockBudgetRepository
 import kotlinx.coroutines.CoroutineScope
@@ -22,6 +23,7 @@ class Model(
     private val receiptRepository: ReceiptRepository = MockReceiptRepository(),
     private val categoryRepository: CategoryRepository = MockCategoryRepository(),
     private val authRepository: AuthRepository = SupabaseAuthRepository(),
+    private val receiptScanningService: ReceiptScanningService = MockReceiptScanningService(),
     private val scope: CoroutineScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 ) {
     private var _taxLines = mutableStateListOf<TaxLine>()
@@ -145,6 +147,16 @@ class Model(
             _expenses.addAll(data)
             notifyObservers()
         }
+    }
+
+    suspend fun scanReceipt(imageBytes: ByteArray): Result<ScannedReceipt> {
+        val result = receiptScanningService.scanReceipt(
+            imageBytes = imageBytes,
+            taxCategories = getTaxCategories(),
+            budgetCategories = getBudgetCategories()
+        )
+        result.onSuccess { _scannedReceipt = it }
+        return result
     }
 
     // Add the functions you need guys to handle the data

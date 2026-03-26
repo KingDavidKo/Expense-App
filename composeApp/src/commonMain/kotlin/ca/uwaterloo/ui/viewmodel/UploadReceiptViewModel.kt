@@ -6,7 +6,6 @@ import ca.uwaterloo.data.ImageStorage
 import ca.uwaterloo.data.createImageStorage
 import ca.uwaterloo.domain.Model
 import ca.uwaterloo.domain.ScannedReceipt
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,13 +17,15 @@ import kotlin.uuid.Uuid
 enum class UploadState {
     Initial,
     Scanning,
-    Scanned
+    Scanned,
+    Error
 }
 
 // UI State for Upload Receipt
 data class UploadReceiptUiState(
     val uploadState: UploadState = UploadState.Initial,
     val scannedData: ScannedReceipt? = null,
+    val errorMessage: String? = null,
     val taxCategories: List<String> = emptyList(),
     val budgetCategories: List<String> = emptyList(),
     val capturedImagePath: String? = null
@@ -37,6 +38,8 @@ class UploadReceiptViewModel(
 
     private val _uiState = MutableStateFlow(UploadReceiptUiState())
     val uiState: StateFlow<UploadReceiptUiState> = _uiState.asStateFlow()
+
+    private var capturedImageBytes: ByteArray? = null
 
     init {
         model.addObserver { updateCategories() }
@@ -52,17 +55,25 @@ class UploadReceiptViewModel(
     }
 
     fun startScanning() {
-        _uiState.value = _uiState.value.copy(uploadState = UploadState.Scanning)
+        val imageBytes = capturedImageBytes ?: return
+        _uiState.value = _uiState.value.copy(
+            uploadState = UploadState.Scanning,
+            errorMessage = null
+        )
 
-        // Simulate AI processing delay
         viewModelScope.launch {
-            delay(2000)
-            model.loadScannedReceipt()
-            val scanned = model.scannedReceipt?.copy(imagePath = _uiState.value.capturedImagePath)
-            _uiState.value = _uiState.value.copy(
-                uploadState = UploadState.Scanned,
-                scannedData = scanned
-            )
+            val result = model.scanReceipt(imageBytes)
+            result.onSuccess { scanned ->
+                _uiState.value = _uiState.value.copy(
+                    uploadState = UploadState.Scanned,
+                    scannedData = scanned.copy(imagePath = _uiState.value.capturedImagePath)
+                )
+            }.onFailure { error ->
+                _uiState.value = _uiState.value.copy(
+                    uploadState = UploadState.Error,
+                    errorMessage = error.message ?: "Failed to scan receipt"
+                )
+            }
         }
     }
 
@@ -70,6 +81,7 @@ class UploadReceiptViewModel(
     fun onImageCaptured(imageBytes: ByteArray) {
         viewModelScope.launch {
             if (imageBytes.isNotEmpty()) {
+                capturedImageBytes = imageBytes
                 val tempId = Uuid.random().toString()
                 val path = imageStorage.saveReceiptImage(imageBytes, tempId)
                 _uiState.value = _uiState.value.copy(capturedImagePath = path)
@@ -78,14 +90,20 @@ class UploadReceiptViewModel(
         }
     }
 
+    fun retry() {
+        startScanning()
+    }
+
     fun updateScannedData(updatedData: ScannedReceipt) {
         _uiState.value = _uiState.value.copy(scannedData = updatedData)
     }
 
     fun rescan() {
+        capturedImageBytes = null
         _uiState.value = _uiState.value.copy(
             uploadState = UploadState.Initial,
             scannedData = null,
+            errorMessage = null,
             capturedImagePath = null
         )
     }
@@ -95,6 +113,7 @@ class UploadReceiptViewModel(
         _uiState.value = _uiState.value.copy(
             uploadState = UploadState.Initial,
             scannedData = null,
+            errorMessage = null,
             capturedImagePath = null
         )
     }

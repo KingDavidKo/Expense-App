@@ -48,7 +48,7 @@ import ca.uwaterloo.ui.theme.AppColors
 import ca.uwaterloo.ui.viewmodel.LoginViewModel
 
 @Composable
-fun LoginScreen(
+fun LoginScreen( // screen entry and call backs
     onLoginSuccess: () -> Unit,
     onNavigateToSignup: () -> Unit = {},
     onNavigateToResetPassword: () -> Unit = {},
@@ -56,7 +56,7 @@ fun LoginScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val canSubmit = uiState.username.isNotBlank() && uiState.password.isNotBlank() && !uiState.isLoading
-
+// added some read state
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -147,7 +147,7 @@ fun LoginScreen(
                         },
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Email,
-                            autoCorrect = false,
+                            autoCorrectEnabled = false,
                             imeAction = ImeAction.Next
                         ),
                         enabled = !uiState.isLoading,
@@ -177,7 +177,7 @@ fun LoginScreen(
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Password,
-                            autoCorrect = false,
+                            autoCorrectEnabled = false,
                             imeAction = ImeAction.Done
                         ),
                         enabled = !uiState.isLoading,
@@ -269,13 +269,6 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            Text(
-                text = "Demo: any email + password with 6+ characters",
-                color = AppColors.Blue100,
-                style = MaterialTheme.typography.bodySmall,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
-            )
         }
     }
 }

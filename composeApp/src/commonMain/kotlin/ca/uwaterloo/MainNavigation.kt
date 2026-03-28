@@ -33,6 +33,8 @@ import ca.uwaterloo.ui.viewmodel.ExpenseDetailViewModel
 import ca.uwaterloo.ui.viewmodel.ExportDataViewModel
 import ca.uwaterloo.ui.viewmodel.UploadReceiptViewModel
 import ca.uwaterloo.ui.viewmodel.LoginViewModel
+import ca.uwaterloo.ui.viewmodel.ResetPasswordViewModel
+import ca.uwaterloo.ui.viewmodel.SignupViewModel
 
 // Tabs
 enum class Screen {
@@ -60,6 +62,8 @@ fun MainNavigation(model: Model) {
     val createBudgetViewModel = remember { CreateBudgetViewModel(model) }
     val expenseDetailViewModel = remember { ExpenseDetailViewModel(model) }
     val loginViewModel = remember { LoginViewModel(model) }
+    val signupViewModel = remember { SignupViewModel(model) }
+    val resetPasswordViewModel = remember { ResetPasswordViewModel(model) }
 
     Scaffold(
         bottomBar = {
@@ -108,15 +112,17 @@ fun MainNavigation(model: Model) {
                 )
                 Screen.Signup -> SignupScreen(
                     onBackToLogin = { currentScreen = Screen.Login },
-                    onCreateAccount = { _, _ -> currentScreen = Screen.Login }
+                    onCreateAccount = { _, _ -> currentScreen = Screen.Login },
+                    viewModel = signupViewModel
                 )
                 Screen.ResetPassword -> ResetPasswordScreen(
                     onBackToLogin = { currentScreen = Screen.Login },
-                    onSendResetLink = { }
+                    viewModel = resetPasswordViewModel
                 )
                 Screen.Home -> DashboardScreen(
                     onNavigateToExport = { currentScreen = Screen.Export },
                     onNavigateToUpload = { currentScreen = Screen.Upload },
+                    onLogout = { currentScreen = Screen.Login }, // logout feature implemented March 28
                     onNavigateToReports = { /* TODO: Navigate to Reports */ },
                     onNavigateToTaxGuide = { /* TODO: Navigate to Tax Guide */ },
                     onNavigateToSettings = { /* TODO: Navigate to Settings */ },

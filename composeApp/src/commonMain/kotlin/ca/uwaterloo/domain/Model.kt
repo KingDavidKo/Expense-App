@@ -283,6 +283,11 @@ class Model(
         return authRepository.signUp(email, password)
     }
 
+    // Supabase password reset
+    suspend fun resetPassword(email: String): Boolean {
+        return authRepository.resetPassword(email)
+    }
+
 
     fun seedDatabase() {
         scope.launch {

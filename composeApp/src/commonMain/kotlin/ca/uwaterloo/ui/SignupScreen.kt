@@ -32,10 +32,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,23 +45,23 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import ca.uwaterloo.ui.theme.AppColors
+import ca.uwaterloo.ui.viewmodel.SignupViewModel
 
 @Composable
-fun SignupScreen(
+fun SignupScreen( // screen entry and usage
     onBackToLogin: () -> Unit,
-    onCreateAccount: (email: String, password: String) -> Unit = { _, _ -> }
+    onCreateAccount: (email: String, password: String) -> Unit = { _, _ -> },
+    viewModel: SignupViewModel = viewModel()
 ) {
-    var name by remember { mutableStateOf("") }
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var confirmPassword by remember { mutableStateOf("") }
-    var error by remember { mutableStateOf<String?>(null) }
+    val uiState by viewModel.uiState.collectAsState()
 
-    val canSubmit = name.isNotBlank() &&
-            email.isNotBlank() &&
-            password.length >= 6 &&
-            confirmPassword.length >= 6
+    val canSubmit = uiState.name.isNotBlank() &&
+            uiState.email.isNotBlank() &&
+            uiState.password.length >= 6 &&
+            uiState.confirmPassword.length >= 6 &&
+            !uiState.isLoading
 
     Box(
         modifier = Modifier
@@ -162,8 +160,8 @@ fun SignupScreen(
                     Spacer(modifier = Modifier.height(20.dp))
 
                     OutlinedTextField(
-                        value = name,
-                        onValueChange = { name = it },
+                        value = uiState.name,
+                        onValueChange = viewModel::updateName, // update vm state (dont forget)
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text("Full Name") },
                         placeholder = { Text("John Doe") },
@@ -173,7 +171,7 @@ fun SignupScreen(
                         },
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Text,
-                            autoCorrect = false,
+                            autoCorrectEnabled = false,
                             imeAction = ImeAction.Next
                         ),
                         colors = OutlinedTextFieldDefaults.colors(
@@ -186,8 +184,8 @@ fun SignupScreen(
                     Spacer(modifier = Modifier.height(12.dp))
 
                     OutlinedTextField(
-                        value = email,
-                        onValueChange = { email = it },
+                        value = uiState.email,
+                        onValueChange = viewModel::updateEmail,
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text("Email") },
                         placeholder = { Text("your@email.com") },
@@ -197,7 +195,7 @@ fun SignupScreen(
                         },
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Email,
-                            autoCorrect = false,
+                            autoCorrectEnabled = false,
                             imeAction = ImeAction.Next
                         ),
                         colors = OutlinedTextFieldDefaults.colors(
@@ -210,8 +208,8 @@ fun SignupScreen(
                     Spacer(modifier = Modifier.height(12.dp))
 
                     OutlinedTextField(
-                        value = password,
-                        onValueChange = { password = it },
+                        value = uiState.password,
+                        onValueChange = viewModel::updatePassword,
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text("Password") },
                         placeholder = { Text("••••••••") },
@@ -222,7 +220,7 @@ fun SignupScreen(
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Password,
-                            autoCorrect = false,
+                            autoCorrectEnabled = false,
                             imeAction = ImeAction.Next
                         ),
                         colors = OutlinedTextFieldDefaults.colors(
@@ -242,8 +240,8 @@ fun SignupScreen(
                     Spacer(modifier = Modifier.height(12.dp))
 
                     OutlinedTextField(
-                        value = confirmPassword,
-                        onValueChange = { confirmPassword = it },
+                        value = uiState.confirmPassword,
+                        onValueChange = viewModel::updateConfirmPassword,
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text("Confirm Password") },
                         placeholder = { Text("••••••••") },
@@ -254,7 +252,7 @@ fun SignupScreen(
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Password,
-                            autoCorrect = false,
+                            autoCorrectEnabled = false,
                             imeAction = ImeAction.Done
                         ),
                         colors = OutlinedTextFieldDefaults.colors(
@@ -266,7 +264,7 @@ fun SignupScreen(
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    error?.let {
+                    uiState.errorMessage?.let {
                         Text(
                             text = it,
                             color = AppColors.Red600,
@@ -281,11 +279,8 @@ fun SignupScreen(
 
                     Button(
                         onClick = {
-                            error = null
-                            when {
-                                password != confirmPassword -> error = "Passwords do not match"
-                                password.length < 6 -> error = "Password must be at least 6 characters"
-                                else -> onCreateAccount(email, password)
+                            viewModel.signUp { // upon clicking create account call Viewmodel signup
+                                onCreateAccount(uiState.email, uiState.password)
                             }
                         },
                         enabled = canSubmit,
@@ -297,18 +292,21 @@ fun SignupScreen(
                             contentColor = Color.White
                         )
                     ) {
-                        Text("Create Account")
+                        Text(if (uiState.isLoading) "Creating account..." else "Create Account")
                     }
 
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    Text(
-                        text = "Demo: account creation is UI-only on this page",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = AppColors.Gray500,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    uiState.successMessage?.let {
+                        Text(
+                            text = it,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = AppColors.Green700,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                    }
                 }
             }
 

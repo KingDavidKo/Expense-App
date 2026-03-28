@@ -15,6 +15,7 @@ import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -43,6 +44,7 @@ private fun formatCurrency(amount: Double): String {
 fun DashboardScreen(
     onNavigateToExport: () -> Unit,
     onNavigateToUpload: () -> Unit,
+    onLogout: () -> Unit,
     onNavigateToReports: () -> Unit = {},
     onNavigateToTaxGuide: () -> Unit = {},
     onNavigateToSettings: () -> Unit = {},
@@ -51,6 +53,13 @@ fun DashboardScreen(
     viewModel: DashboardViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+
+    if (uiState.shouldLogout) {
+        LaunchedEffect(uiState.shouldLogout) {
+            onLogout()
+            viewModel.onLogoutHandled()
+        }
+    }
 
     LazyColumn(
         modifier = Modifier
@@ -294,6 +303,27 @@ fun DashboardScreen(
                 expense = expense,
                 onClick = { onNavigateToExpenseDetail(expense) }
             )
+        }
+// logout UI logic
+        item {
+            Button(
+                onClick = { viewModel.logout() },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                    .height(52.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = AppColors.Gray700,
+                    contentColor = Color.White
+                )
+            ) {
+                Text(
+                    text = "Log Out",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Medium
+                )
+            }
         }
 
         // Bottom spacing for navigation bar

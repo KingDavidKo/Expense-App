@@ -31,10 +31,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,16 +43,16 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import ca.uwaterloo.ui.theme.AppColors
+import ca.uwaterloo.ui.viewmodel.ResetPasswordViewModel
 
 @Composable
-fun ResetPasswordScreen(
+fun ResetPasswordScreen( // enter screen and navigation
     onBackToLogin: () -> Unit,
-    onSendResetLink: (email: String) -> Unit = {}
+    viewModel: ResetPasswordViewModel = viewModel()
 ) {
-    var email by remember { mutableStateOf("") }
-    var error by remember { mutableStateOf<String?>(null) }
-    var success by remember { mutableStateOf(false) }
+    val uiState by viewModel.uiState.collectAsState()
 
     Box(
         modifier = Modifier
@@ -74,7 +72,7 @@ fun ResetPasswordScreen(
                 .widthIn(max = 420.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            if (success) {
+            if (uiState.isSuccess) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -110,7 +108,7 @@ fun ResetPasswordScreen(
                         Spacer(modifier = Modifier.height(8.dp))
 
                         Text(
-                            text = "We've sent password reset instructions to $email",
+                            text = "We've sent password reset instructions to ${uiState.email}",
                             style = MaterialTheme.typography.bodyMedium,
                             textAlign = TextAlign.Center,
                             color = AppColors.Gray600
@@ -223,8 +221,8 @@ fun ResetPasswordScreen(
                     Spacer(modifier = Modifier.height(20.dp))
 
                     OutlinedTextField(
-                        value = email,
-                        onValueChange = { email = it },
+                        value = uiState.email,
+                        onValueChange = viewModel::updateEmail,
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text("Email Address") },
                         placeholder = { Text("your@email.com") },
@@ -234,7 +232,7 @@ fun ResetPasswordScreen(
                         },
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Email,
-                            autoCorrect = false,
+                            autoCorrectEnabled = false,
                             imeAction = ImeAction.Done
                         ),
                         colors = OutlinedTextFieldDefaults.colors(
@@ -246,7 +244,7 @@ fun ResetPasswordScreen(
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    error?.let {
+                    uiState.errorMessage?.let {
                         Text(
                             text = it,
                             color = AppColors.Red600,
@@ -260,16 +258,8 @@ fun ResetPasswordScreen(
                     }
 
                     Button(
-                        onClick = {
-                            error = null
-                            if (email.isBlank()) {
-                                error = "Email is required"
-                            } else {
-                                onSendResetLink(email)
-                                success = true
-                            }
-                        },
-                        enabled = email.isNotBlank(),
+                        onClick = { viewModel.sendResetLink() },
+                        enabled = uiState.email.isNotBlank() && !uiState.isLoading,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(52.dp),
@@ -278,18 +268,9 @@ fun ResetPasswordScreen(
                             contentColor = Color.White
                         )
                     ) {
-                        Text("Send Reset Link")
+                        Text(if (uiState.isLoading) "Sending..." else "Send Reset Link")
                     }
-
                     Spacer(modifier = Modifier.height(16.dp))
-
-                    Text(
-                        text = "Demo: any email works on this UI page",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = AppColors.Gray500,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth()
-                    )
                 }
             }
 

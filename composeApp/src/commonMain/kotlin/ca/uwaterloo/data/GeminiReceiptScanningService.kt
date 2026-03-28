@@ -10,6 +10,7 @@ import ca.uwaterloo.data.gemini.Part
 import ca.uwaterloo.domain.ReceiptItem
 import ca.uwaterloo.domain.ReceiptScanningService
 import ca.uwaterloo.domain.ScannedReceipt
+import ca.uwaterloo.domain.TaxLine
 import io.ktor.client.HttpClient
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
@@ -35,12 +36,13 @@ class GeminiReceiptScanningService(
     override suspend fun scanReceipt(
         imageBytes: ByteArray,
         taxCategories: List<String>,
+        taxLines: List<TaxLine>,
         budgetCategories: List<String>
     ): Result<ScannedReceipt> = runCatching {
         require(apiKey.isNotBlank()) { "Gemini API key is not configured. Add GEMINI_API_KEY to local.properties." }
 
         val base64Image = Base64.encode(imageBytes)
-        val prompt = buildPrompt(taxCategories, budgetCategories)
+        val prompt = buildPrompt(taxCategories, taxLines, budgetCategories)
 
         val request = GeminiRequest(
             contents = listOf(
@@ -88,8 +90,20 @@ class GeminiReceiptScanningService(
             merchant = receiptData.merchant,
             amount = receiptData.amount,
             date = receiptData.date,
-            taxCategory = receiptData.taxCategory,
-            budgetCategory = receiptData.budgetCategory,
+            taxCategory = normalizeToAllowedValue(
+                value = receiptData.taxCategory,
+                allowedValues = taxCategories,
+                defaultValue = taxCategories.firstOrNull().orEmpty()
+            ),
+            craTaxLineNumber = normalizeTaxLine(
+                receiptData.craTaxLineNumber,
+                taxLines
+            ),
+            budgetCategory = normalizeToAllowedValue(
+                value = receiptData.budgetCategory,
+                allowedValues = budgetCategories,
+                defaultValue = budgetCategories.firstOrNull().orEmpty()
+            ),
             creditCard = receiptData.creditCard,
             items = receiptData.items.map { ReceiptItem(it.name, it.price) }
         )
@@ -97,6 +111,7 @@ class GeminiReceiptScanningService(
 
     private fun buildPrompt(
         taxCategories: List<String>,
+        taxLines: List<TaxLine>,
         budgetCategories: List<String>
     ): String = """
         Analyze this receipt image and extract the following information as JSON.
@@ -107,6 +122,7 @@ class GeminiReceiptScanningService(
             "amount": 0.00,
             "date": "YYYY-MM-DD",
             "taxCategory": "category name",
+            "craTaxLineNumber": "line number",
             "budgetCategory": "category name",
             "creditCard": "**** XXXX or empty string if not visible",
             "items": [{"name": "item name", "price": 0.00}]
@@ -117,9 +133,31 @@ class GeminiReceiptScanningService(
         - "amount" must be the total amount paid (including tax). Use the final total, not subtotal.
         - "date" must be in YYYY-MM-DD format. Extract from the receipt date.
         - "taxCategory" must be exactly one of: ${taxCategories.joinToString(", ") { "\"$it\"" }}. Choose the most appropriate based on the merchant and items purchased.
+        - "craTaxLineNumber" must be exactly one of these CRA lines:
+          ${taxLines.joinToString("\n          ") { "- ${it.lineNumber}: ${it.title}" }}
+          Match line choice to the merchant and purchased items. Use line "00000" when expense is not tax-deductible.
         - "budgetCategory" must be exactly one of: ${budgetCategories.joinToString(", ") { "\"$it\"" }}. Choose the most appropriate based on the merchant and items purchased. If none fit well, use the first option.
         - "creditCard" should show the last 4 digits if visible on the receipt, formatted as "**** XXXX". If not visible, use an empty string "".
         - "items" should list individual purchased items with their prices. Include tax as a separate item if visible.
         - If any field cannot be determined from the receipt, use reasonable defaults: empty string for text, 0.0 for numbers, today's date for date.
     """.trimIndent()
+
+    private fun normalizeTaxLine(value: String, taxLines: List<TaxLine>): String {
+        val allowed = taxLines.map { it.lineNumber }
+        return normalizeToAllowedValue(
+            value = value,
+            allowedValues = allowed,
+            defaultValue = "00000"
+        )
+    }
+
+    private fun normalizeToAllowedValue(
+        value: String,
+        allowedValues: List<String>,
+        defaultValue: String
+    ): String {
+        if (allowedValues.isEmpty()) return defaultValue
+        val match = allowedValues.firstOrNull { it.equals(value.trim(), ignoreCase = true) }
+        return match ?: defaultValue
+    }
 }

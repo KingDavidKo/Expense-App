@@ -15,6 +15,7 @@ class MockTaxRepository : TaxRepository {
     override suspend fun getTaxLines(): List<TaxLine> = taxLines
 
     override suspend fun saveTaxLines(lines: List<TaxLine>) {
+        taxLines.clear()
         taxLines.addAll(lines)
     }
 }

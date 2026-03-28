@@ -26,6 +26,15 @@ class Model(
     private val receiptScanningService: ReceiptScanningService = MockReceiptScanningService(),
     private val scope: CoroutineScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 ) {
+    private val supportedCraTaxLines = listOf(
+        TaxLine("8521", "Motor vehicle expenses", 0.0, 0),
+        TaxLine("8810", "Business-use-of-home", 0.0, 0),
+        TaxLine("33099", "Medical expenses", 0.0, 0),
+        TaxLine("34900", "Donations", 0.0, 0),
+        TaxLine("9270", "Office expenses", 0.0, 0),
+        TaxLine("00000", "Non-deductible / personal expenses", 0.0, 0),
+    )
+
     private var _taxLines = mutableStateListOf<TaxLine>()
     val taxLines: List<TaxLine> get() = _taxLines
 
@@ -71,11 +80,9 @@ class Model(
     }
 
     fun getTotalDeductible(): Double {
-        var total = 0.0
-        for (line in _taxLines) {
-            total += line.amount
-        }
-        return total
+        return _taxLines
+            .filter { it.lineNumber != "00000" }
+            .sumOf { it.amount }
     }
 
     fun getTotalReceiptCount(): Int {
@@ -113,6 +120,7 @@ class Model(
             val data = expenseRepository.getExpenses()
             _expenses.clear()
             _expenses.addAll(data)
+            syncTaxLinesWithExpenses(data)
             notifyObservers()
         }
     }
@@ -131,10 +139,15 @@ class Model(
 
     fun updateExpense(expense: Expense) {
         scope.launch {
-            expenseRepository.saveExpense(expense)
+            val normalized = expense.copy(
+                taxCategory = normalizeTaxCategory(expense.taxCategory),
+                budgetCategory = normalizeBudgetCategory(expense.budgetCategory)
+            )
+            expenseRepository.saveExpense(normalized)
             val data = expenseRepository.getExpenses()
             _expenses.clear()
             _expenses.addAll(data)
+            syncTaxLinesWithExpenses(data)
             notifyObservers()
         }
     }
@@ -145,6 +158,7 @@ class Model(
             val data = expenseRepository.getExpenses()
             _expenses.clear()
             _expenses.addAll(data)
+            syncTaxLinesWithExpenses(data)
             notifyObservers()
         }
     }
@@ -153,6 +167,7 @@ class Model(
         val result = receiptScanningService.scanReceipt(
             imageBytes = imageBytes,
             taxCategories = getTaxCategories(),
+            taxLines = getCraTaxLinesForScanning(),
             budgetCategories = getBudgetCategories()
         )
         result.onSuccess { _scannedReceipt = it }
@@ -263,13 +278,15 @@ class Model(
     @OptIn(ExperimentalUuidApi::class)
     fun addExpense(receipt: ScannedReceipt) {
         scope.launch {
+            val normalizedTaxCategory = normalizeTaxCategory(receipt.taxCategory)
+            val normalizedBudgetCategory = normalizeBudgetCategory(receipt.budgetCategory)
             val newExpense = Expense(
                 id = Uuid.random().toString(),
                 date = receipt.date,
                 merchant = receipt.merchant,
                 amount = receipt.amount,
-                taxCategory = receipt.taxCategory,
-                budgetCategory = receipt.budgetCategory,
+                taxCategory = normalizedTaxCategory,
+                budgetCategory = normalizedBudgetCategory,
                 description = receipt.items.joinToString(", ") { it.name },
                 receiptImagePath = receipt.imagePath
             )
@@ -277,13 +294,112 @@ class Model(
             val data = expenseRepository.getExpenses()
             _expenses.clear()
             _expenses.addAll(data)
+            syncTaxLinesWithExpenses(data)
             notifyObservers()
         }
     }
 
-    fun getTaxCategories(): List<String> = _categories.map { it.name }
+    fun getTaxCategories(): List<String> {
+        val categoryIds = _categories.map { it.id }
+        return if (categoryIds.isNotEmpty()) categoryIds else listOf(
+            "business",
+            "personal",
+            "medical",
+            "charitable"
+        )
+    }
 
-    fun getBudgetCategories(): List<String> = _budgets.map { it.name }
+    fun getBudgetCategories(): List<String> {
+        val budgetNames = _budgets.map { it.name }
+        return if (budgetNames.isNotEmpty()) budgetNames else listOf("Not assigned a budget")
+    }
+
+    fun getCraTaxLinesForScanning(): List<TaxLine> {
+        val existingByNumber = _taxLines.associateBy { it.lineNumber }
+        return supportedCraTaxLines.map { supported ->
+            val existing = existingByNumber[supported.lineNumber]
+            if (existing != null) supported.copy(title = existing.title) else supported
+        }
+    }
+
+    private suspend fun syncTaxLinesWithExpenses(expenses: List<Expense>) {
+        val definitions = getCraTaxLinesForScanning().associateBy { it.lineNumber }
+        val aggregates = mutableMapOf<String, Pair<Double, Int>>()
+
+        for (expense in expenses) {
+            val lineNumber = resolveTaxLineForExpense(expense)
+            val current = aggregates[lineNumber] ?: (0.0 to 0)
+            aggregates[lineNumber] = (current.first + expense.amount) to (current.second + 1)
+        }
+
+        val updatedLines = definitions.values.map { line ->
+            val aggregate = aggregates[line.lineNumber] ?: (0.0 to 0)
+            line.copy(amount = aggregate.first, receiptCount = aggregate.second)
+        }.sortedBy { it.lineNumber }
+
+        taxRepository.saveTaxLines(updatedLines)
+        _taxLines.clear()
+        _taxLines.addAll(updatedLines)
+    }
+
+    private fun normalizeTaxCategory(raw: String): String {
+        val value = raw.trim()
+        if (value.isBlank()) return getTaxCategories().first()
+
+        val byId = _categories.firstOrNull { it.id.equals(value, ignoreCase = true) }?.id
+        if (byId != null) return byId
+
+        val byName = _categories.firstOrNull { it.name.equals(value, ignoreCase = true) }?.id
+        if (byName != null) return byName
+
+        val byExpenseCategory = _categories.firstOrNull {
+            it.expenseCategory.equals(value, ignoreCase = true)
+        }?.id
+        if (byExpenseCategory != null) return byExpenseCategory
+
+        return when (value.lowercase()) {
+            "business", "business expense" -> "business"
+            "personal" -> "personal"
+            "medical", "health", "healthcare" -> "medical"
+            "charitable", "charity", "donation", "donations" -> "charitable"
+            else -> getTaxCategories().first()
+        }
+    }
+
+    private fun normalizeBudgetCategory(raw: String): String {
+        val budgets = getBudgetCategories()
+        val value = raw.trim()
+
+        if (value.isBlank()) return budgets.first()
+
+        return budgets.firstOrNull { it.equals(value, ignoreCase = true) }
+            ?: budgets.first()
+    }
+
+    private fun resolveTaxLineForExpense(expense: Expense): String {
+        val category = normalizeTaxCategory(expense.taxCategory)
+        val haystack = listOf(
+            expense.merchant,
+            expense.description,
+            expense.budgetCategory
+        ).joinToString(" ").lowercase()
+
+        if (category == "medical") return "33099"
+        if (category == "charitable") return "34900"
+        if (category == "personal") return "00000"
+
+        val isMotorVehicle = listOf(
+            "fuel", "gas", "transport", "uber", "taxi", "parking", "vehicle", "auto", "car", "shell", "esso", "petro"
+        ).any { haystack.contains(it) }
+        if (isMotorVehicle) return "8521"
+
+        val isHomeOffice = listOf(
+            "home office", "rent", "mortgage", "utilities", "hydro", "internet", "workspace", "home"
+        ).any { haystack.contains(it) }
+        if (isHomeOffice) return "8810"
+
+        return "9270"
+    }
 
     // Supabase login
     suspend fun login(email: String, password: String): Boolean {
@@ -340,16 +456,16 @@ class Model(
 
             val currentTaxLines = taxRepository.getTaxLines()
             if (currentTaxLines.isEmpty()) {
-                val initialLines = listOf(
-                    TaxLine("8521", "Motor vehicle expenses", 2450.00, 12),
-                    TaxLine("8810", "Business-use-of-home", 1800.00, 6),
-                    TaxLine("33099", "Medical expenses", 750.00, 5),
-                    TaxLine("34900", "Donations", 500.00, 3),
-                    TaxLine("9270", "Office expenses", 1200.00, 8)
-                )
+                val initialLines = supportedCraTaxLines
                 taxRepository.saveTaxLines(initialLines)
                 loadTaxLines()
             }
+
+            val expenseData = expenseRepository.getExpenses()
+            _expenses.clear()
+            _expenses.addAll(expenseData)
+            syncTaxLinesWithExpenses(expenseData)
+            notifyObservers()
         }
     }
 }

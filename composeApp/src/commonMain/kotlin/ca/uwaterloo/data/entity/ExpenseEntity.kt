@@ -8,6 +8,7 @@ import ca.uwaterloo.domain.Expense
 data class ExpenseEntity(
     @PrimaryKey val id: String,
     val taxCategoryId: String,
+    val craTaxLineNumber: String = "",
     val date: String,
     val merchant: String,
     val amount: Double,
@@ -22,6 +23,7 @@ fun ExpenseEntity.toDomain() = Expense(
     merchant = merchant,
     amount = amount,
     taxCategory = taxCategoryId,
+    craTaxLineNumber = craTaxLineNumber,
     budgetCategory = budgetCategory,
     description = description,
     receiptImagePath = receiptImagePath
@@ -30,6 +32,7 @@ fun ExpenseEntity.toDomain() = Expense(
 fun Expense.toEntity() = ExpenseEntity(
     id = id,
     taxCategoryId = taxCategory,
+    craTaxLineNumber = craTaxLineNumber,
     date = date,
     merchant = merchant,
     amount = amount,

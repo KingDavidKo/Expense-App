@@ -141,6 +141,7 @@ class Model(
         scope.launch {
             val normalized = expense.copy(
                 taxCategory = normalizeTaxCategory(expense.taxCategory),
+                craTaxLineNumber = normalizeCraTaxLineNumber(expense.craTaxLineNumber),
                 budgetCategory = normalizeBudgetCategory(expense.budgetCategory)
             )
             expenseRepository.saveExpense(normalized)
@@ -280,12 +281,14 @@ class Model(
         scope.launch {
             val normalizedTaxCategory = normalizeTaxCategory(receipt.taxCategory)
             val normalizedBudgetCategory = normalizeBudgetCategory(receipt.budgetCategory)
+            val normalizedCraLine = normalizeCraTaxLineNumber(receipt.craTaxLineNumber)
             val newExpense = Expense(
                 id = Uuid.random().toString(),
                 date = receipt.date,
                 merchant = receipt.merchant,
                 amount = receipt.amount,
                 taxCategory = normalizedTaxCategory,
+                craTaxLineNumber = normalizedCraLine,
                 budgetCategory = normalizedBudgetCategory,
                 description = receipt.items.joinToString(", ") { it.name },
                 receiptImagePath = receipt.imagePath
@@ -327,7 +330,13 @@ class Model(
         val aggregates = mutableMapOf<String, Pair<Double, Int>>()
 
         for (expense in expenses) {
-            val lineNumber = resolveTaxLineForExpense(expense)
+            val lineNumber = if (expense.craTaxLineNumber.isNotBlank()
+                && definitions.containsKey(expense.craTaxLineNumber)
+            ) {
+                expense.craTaxLineNumber
+            } else {
+                "00000"
+            }
             val current = aggregates[lineNumber] ?: (0.0 to 0)
             aggregates[lineNumber] = (current.first + expense.amount) to (current.second + 1)
         }
@@ -376,29 +385,10 @@ class Model(
             ?: budgets.first()
     }
 
-    private fun resolveTaxLineForExpense(expense: Expense): String {
-        val category = normalizeTaxCategory(expense.taxCategory)
-        val haystack = listOf(
-            expense.merchant,
-            expense.description,
-            expense.budgetCategory
-        ).joinToString(" ").lowercase()
-
-        if (category == "medical") return "33099"
-        if (category == "charitable") return "34900"
-        if (category == "personal") return "00000"
-
-        val isMotorVehicle = listOf(
-            "fuel", "gas", "transport", "uber", "taxi", "parking", "vehicle", "auto", "car", "shell", "esso", "petro"
-        ).any { haystack.contains(it) }
-        if (isMotorVehicle) return "8521"
-
-        val isHomeOffice = listOf(
-            "home office", "rent", "mortgage", "utilities", "hydro", "internet", "workspace", "home"
-        ).any { haystack.contains(it) }
-        if (isHomeOffice) return "8810"
-
-        return "9270"
+    private fun normalizeCraTaxLineNumber(raw: String): String {
+        val value = raw.trim()
+        val allowed = supportedCraTaxLines.map { it.lineNumber }
+        return if (value.isNotBlank() && value in allowed) value else "00000"
     }
 
     // Supabase login
@@ -429,11 +419,11 @@ class Model(
             val currentExpenses = expenseRepository.getExpenses()
             if (currentExpenses.isEmpty()) {
                 val initialExpenses = listOf(
-                    Expense("1", "2026-01-24", "Tim Hortons", 12.50, "personal", "Dining Out", "Coffee & Donuts"),
-                    Expense("2", "2026-01-23", "Staples", 89.99, "business", "Business Expenses", "Office Supplies"),
-                    Expense("3", "2026-01-22", "Shell", 65.00, "business", "Fuel & Transport", "Fuel"),
-                    Expense("4", "2026-01-21", "Steam", 123.45, "personal", "Entertainment", "Game"),
-                    Expense("5", "2026-01-20", "Amazon.ca", 45.99, "business", "Business Expenses", "Tech Equipment")
+                    Expense("1", "2026-01-24", "Tim Hortons", 12.50, "personal", "00000", "Dining Out", "Coffee & Donuts"),
+                    Expense("2", "2026-01-23", "Staples", 89.99, "business", "9270", "Business Expenses", "Office Supplies"),
+                    Expense("3", "2026-01-22", "Shell", 65.00, "business", "8521", "Fuel & Transport", "Fuel"),
+                    Expense("4", "2026-01-21", "Steam", 123.45, "personal", "00000", "Entertainment", "Game"),
+                    Expense("5", "2026-01-20", "Amazon.ca", 45.99, "business", "9270", "Business Expenses", "Tech Equipment")
                 )
                 initialExpenses.forEach { expenseRepository.saveExpense(it) }
                 loadExpenses()

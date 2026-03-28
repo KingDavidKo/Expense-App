@@ -202,7 +202,7 @@ fun TaxLineCard(line: TaxLine) {
                     Text("Line ${line.lineNumber}", fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     Text(line.title, fontSize = 12.sp, color = AppColors.Gray500)
                 }
-                val displayAmount = "$${line.amount}"
+                val displayAmount = "$${formatAmount(line.amount)}"
                 Text(displayAmount, fontWeight = FontWeight.Bold, color = AppColors.Green600)
             }
             HorizontalDivider(
@@ -299,3 +299,10 @@ private fun formatDateFromMillis(millis: Long): String {
 
 private fun isLeapYear(year: Int): Boolean =
     (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)
+
+private fun formatAmount(amount: Double): String {
+    val rounded = kotlin.math.round(amount * 100) / 100
+    val intPart = rounded.toLong()
+    val decPart = ((rounded - intPart) * 100).toInt()
+    return "$intPart.${decPart.toString().padStart(2, '0')}"
+}

@@ -6,6 +6,7 @@ import ca.uwaterloo.domain.TaxLine
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlin.math.round
 
 // UI State for Export Data
 data class ExportDataUiState(
@@ -32,7 +33,7 @@ class ExportDataViewModel (
         // Load in data from Model
         _uiState.value = _uiState.value.copy(
             taxLines = model.taxLines,
-            totalDeductible = "$${model.getTotalDeductible()}",
+            totalDeductible = "$${formatAmount(model.getTotalDeductible())}",
             totalReceipts = model.getTotalReceiptCount()
         )
     }
@@ -54,5 +55,12 @@ class ExportDataViewModel (
         // TODO: Implement PDF export
         val pdfContent = model.generatePDFData()
         println("PDF Button Pressed")
+    }
+
+    private fun formatAmount(amount: Double): String {
+        val rounded = round(amount * 100) / 100
+        val intPart = rounded.toLong()
+        val decPart = ((rounded - intPart) * 100).toInt()
+        return "$intPart.${decPart.toString().padStart(2, '0')}"
     }
 }

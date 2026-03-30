@@ -16,4 +16,8 @@ class MockAuthRepository : AuthRepository {
         users[email] = password
         return true
     }
+
+    override suspend fun resetPassword(email: String): Boolean {
+        return users.containsKey(email)
+    }
 }

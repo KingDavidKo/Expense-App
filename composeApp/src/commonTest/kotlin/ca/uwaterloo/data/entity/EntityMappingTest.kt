@@ -25,7 +25,7 @@ class EntityMappingTest {
 
     @Test
     fun testTaxLineMapping() {
-        val entity = TaxLineEntity("101", "whatever", 50.0, 1)
+        val entity = TaxLineEntity("101", "whatever")
         assertEquals(entity, entity.toDomain().toEntity())
     }
 }

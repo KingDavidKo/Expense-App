@@ -22,15 +22,7 @@ import ca.uwaterloo.domain.Budget
 import ca.uwaterloo.ui.viewmodel.BudgetPlannerViewModel
 import kotlin.math.abs
 import kotlin.math.min
-import kotlin.math.round
-
-// currency formatting helper function
-private fun formatCurrency(amount: Double): String {
-    val rounded = round(amount * 100) / 100
-    val intPart = rounded.toLong()
-    val decPart = ((rounded - intPart) * 100).toInt()
-    return "$intPart.${decPart.toString().padStart(2, '0')}" // rounds a double to 2 dec. places
-}
+import ca.uwaterloo.utils.formatCurrency
 
 data class BudgetStatus( // budget status model
     val status: String,

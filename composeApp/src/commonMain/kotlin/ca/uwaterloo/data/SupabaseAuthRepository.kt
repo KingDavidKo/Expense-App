@@ -32,4 +32,14 @@ class SupabaseAuthRepository : AuthRepository {
             false
         }
     }
+
+    override suspend fun resetPassword(email: String): Boolean {
+        return try {
+            SupabaseClient.client.auth.resetPasswordForEmail(email)
+            true
+        } catch (e: Exception) {
+            println("SUPABASE RESET PASSWORD ERROR: ${e.message}")
+            false
+        }
+    }
 }

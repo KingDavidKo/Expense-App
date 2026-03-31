@@ -83,4 +83,12 @@ class DashboardViewModel(
         if (month !in 1..12 || day !in 1..31) return null
         return (year * 10_000) + (month * 100) + day
     }
+
+    fun logout() {
+        _uiState.value = _uiState.value.copy(shouldLogout = true)
+    }
+
+    fun onLogoutHandled() {
+        _uiState.value = _uiState.value.copy(shouldLogout = false)
+    }
 }

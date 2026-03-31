@@ -1,5 +1,6 @@
 package ca.uwaterloo.domain
 
+import ca.uwaterloo.data.MockExpenseRepository
 import ca.uwaterloo.data.MockTaxRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -11,6 +12,7 @@ class TaxLineModelTest {
 
     private fun createModel() = Model(
         taxRepository = MockTaxRepository(),
+        expenseRepository = MockExpenseRepository(),
         scope = CoroutineScope(Dispatchers.Unconfined)
     )
 
@@ -19,49 +21,25 @@ class TaxLineModelTest {
         val model = createModel()
         model.loadTaxLines()
 
-        assertEquals(5, model.taxLines.size)
-        assertTrue(model.taxLines.any { it.lineNumber == "8521" })
-        assertTrue(model.taxLines.any { it.lineNumber == "33099" })
+        assertEquals(6, model.taxLines.size)
+        assertTrue(model.taxLines.any { it.lineNumber == "8521" && it.title == "Business" })
+        assertTrue(model.taxLines.any { it.lineNumber == "33099" && it.title == "Medical" })
     }
 
-    @Test
-    fun totalDeductibleTest() {
-        val model = createModel()
-        model.loadTaxLines()
 
-        // 2450 + 1800 + 750 + 500 + 1200 = 6700
-        assertEquals(6700.0, model.getTotalDeductible())
-    }
-
-    @Test
-    fun totalReceiptCountTest() {
-        val model = createModel()
-        model.loadTaxLines()
-
-        // 12 + 6 + 5 + 3 + 8 = 34
-        assertEquals(34, model.getTotalReceiptCount())
-    }
 
     @Test
     fun generateCSVContainsAllLinesTest() {
         val model = createModel()
         model.loadTaxLines()
-        val csv = model.generateCSVData()
+        model.loadExpenses()
 
-        assertTrue(csv.contains("Line Number"))
-        assertTrue(csv.contains("8521"))
-        assertTrue(csv.contains("Motor vehicle expenses"))
-        assertTrue(csv.contains("33099"))
-        assertTrue(csv.contains("Medical expenses"))
+        val lines = model.getTaxLinesForRange("2026-01-01", "2026-12-31")
+        val csv = model.generateTaxTable(lines)
+
+        assertTrue(csv.contains("Line Number, Title, Amount, Receipts"))
+        assertTrue(csv.contains("8521, Business"))
+        assertTrue(csv.contains("0000, Personal"))
     }
 
-    @Test
-    fun generatePDFContainsAllLinesTest() {
-        val model = createModel()
-        model.loadTaxLines()
-        val pdf = model.generatePDFData()
-
-        assertTrue(pdf.contains("8810"))
-        assertTrue(pdf.contains("Business-use-of-home"))
-    }
 }

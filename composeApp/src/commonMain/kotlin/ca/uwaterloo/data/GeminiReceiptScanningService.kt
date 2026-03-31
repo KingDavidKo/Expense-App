@@ -135,7 +135,7 @@ class GeminiReceiptScanningService(
         - "taxCategory" must be exactly one of: ${taxCategories.joinToString(", ") { "\"$it\"" }}. Choose the most appropriate based on the merchant and items purchased.
         - "craTaxLineNumber" must be exactly one of these CRA lines:
           ${taxLines.joinToString("\n          ") { "- ${it.lineNumber}: ${it.title}" }}
-          Match line choice to the merchant and purchased items. Use line "00000" when expense is not tax-deductible.
+          Match line choice to the merchant and purchased items. Use line "0000" when expense is not tax-deductible.
         - "budgetCategory" must be exactly one of: ${budgetCategories.joinToString(", ") { "\"$it\"" }}. Choose the most appropriate based on the merchant and items purchased. If none fit well, use the first option.
         - "creditCard" should show the last 4 digits if visible on the receipt, formatted as "**** XXXX". If not visible, use an empty string "".
         - "items" should list individual purchased items with their prices. Include tax as a separate item if visible.
@@ -147,7 +147,7 @@ class GeminiReceiptScanningService(
         return normalizeToAllowedValue(
             value = value,
             allowedValues = allowed,
-            defaultValue = "00000"
+            defaultValue = "0000"
         )
     }
 

@@ -14,6 +14,9 @@ import kotlinx.coroutines.launch
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 import ca.uwaterloo.data.SupabaseAuthRepository
+import okio.FileSystem
+import okio.Path.Companion.toPath
+import okio.SYSTEM
 
 
 class Model(
@@ -27,12 +30,18 @@ class Model(
     private val scope: CoroutineScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 ) {
     private val supportedCraTaxLines = listOf(
-        TaxLine("8521", "Motor vehicle expenses", 0.0, 0),
-        TaxLine("8810", "Business-use-of-home", 0.0, 0),
-        TaxLine("33099", "Medical expenses", 0.0, 0),
-        TaxLine("34900", "Donations", 0.0, 0),
-        TaxLine("9270", "Office expenses", 0.0, 0),
-        TaxLine("00000", "Non-deductible / personal expenses", 0.0, 0),
+        TaxLine("8520", "Advertising"),
+        TaxLine("8521", "Business"),
+        TaxLine("8523", "Travel"),
+        TaxLine("8710", "Utilities"),
+        TaxLine("8810", "Home Office"),
+        TaxLine("9060", "Shipping"),
+        TaxLine("9270", "Office"),
+        TaxLine("20800", "RRSP"),
+        TaxLine("21400", "Childcare"),
+        TaxLine("33099", "Medical"),
+        TaxLine("34900", "Charitable"),
+        TaxLine("0000", "Personal"),
     )
 
     private var _taxLines = mutableStateListOf<TaxLine>()
@@ -81,7 +90,7 @@ class Model(
 
     fun getTotalDeductible(): Double {
         return _taxLines
-            .filter { it.lineNumber != "00000" }
+            .filter { it.lineNumber != "0000" }
             .sumOf { it.amount }
     }
 
@@ -93,26 +102,42 @@ class Model(
         return total
     }
 
-    fun generateCSVData(): String {
-        // TODO: Implement this
-        val table = generateTaxTable()
-        println(table)
-        return table
+    fun generateCSV(fullPath: String, lines: List<TaxLine>) {
+        val table = generateTaxTable(lines)
+        val path = fullPath.toPath()
+        try {
+            path.parent?.let { FileSystem.SYSTEM.createDirectories(it) }
+            FileSystem.SYSTEM.write(path) {
+                writeUtf8(table)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 
-    fun generatePDFData(): String {
-        // TODO: Implement this
-        val table = generateTaxTable()
-        println(table)
-        return table
-    }
-
-    private fun generateTaxTable(): String {
+    fun generateTaxTable(lines: List<TaxLine>): String {
         var table = "Line Number, Title, Amount, Receipts\n"
-        for (line in _taxLines) {
-            table += "${line.lineNumber}, ${line.title}, ${line.amount}, ${line.receiptCount} \n"
+        for (line in lines) {
+            table += "${line.lineNumber}, ${line.title}, ${line.amount}, ${line.receiptCount}\n"
         }
         return table
+    }
+
+    fun getTaxLinesForRange(startDate: String, endDate: String): List<TaxLine> {
+        val filtered = _expenses.filter { it.date in startDate..endDate }
+
+        return filtered.groupBy { it.taxCategory.lowercase() }.map { (category, expensesInCategory) ->
+            val dbLookup = _taxLines.find {
+                it.title.equals(category, ignoreCase = true) || it.lineNumber == category
+            }
+
+            TaxLine(
+                lineNumber = dbLookup?.lineNumber ?: "NA",
+                title = dbLookup?.title ?: category.replaceFirstChar { it.uppercase() },
+                amount = expensesInCategory.sumOf { it.amount },
+                receiptCount = expensesInCategory.size
+            )
+        }
     }
 
     fun loadExpenses() {
@@ -335,7 +360,7 @@ class Model(
             ) {
                 expense.craTaxLineNumber
             } else {
-                "00000"
+                "0000"
             }
             val current = aggregates[lineNumber] ?: (0.0 to 0)
             aggregates[lineNumber] = (current.first + expense.amount) to (current.second + 1)
@@ -388,7 +413,7 @@ class Model(
     private fun normalizeCraTaxLineNumber(raw: String): String {
         val value = raw.trim()
         val allowed = supportedCraTaxLines.map { it.lineNumber }
-        return if (value.isNotBlank() && value in allowed) value else "00000"
+        return if (value.isNotBlank() && value in allowed) value else "0000"
     }
 
     // Supabase login
@@ -424,10 +449,10 @@ class Model(
             val currentExpenses = expenseRepository.getExpenses()
             if (currentExpenses.isEmpty()) {
                 val initialExpenses = listOf(
-                    Expense("1", "2026-01-24", "Tim Hortons", 12.50, "personal", "00000", "Dining Out", "Coffee & Donuts"),
+                    Expense("1", "2026-01-24", "Tim Hortons", 12.50, "personal", "0000", "Dining Out", "Coffee & Donuts"),
                     Expense("2", "2026-01-23", "Staples", 89.99, "business", "9270", "Business Expenses", "Office Supplies"),
                     Expense("3", "2026-01-22", "Shell", 65.00, "business", "8521", "Fuel & Transport", "Fuel"),
-                    Expense("4", "2026-01-21", "Steam", 123.45, "personal", "00000", "Entertainment", "Game"),
+                    Expense("4", "2026-01-21", "Steam", 123.45, "personal", "0000", "Entertainment", "Game"),
                     Expense("5", "2026-01-20", "Amazon.ca", 45.99, "business", "9270", "Business Expenses", "Tech Equipment")
                 )
                 initialExpenses.forEach { expenseRepository.saveExpense(it) }

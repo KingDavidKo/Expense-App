@@ -27,6 +27,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import ca.uwaterloo.ui.theme.AppColors
 import ca.uwaterloo.ui.viewmodel.ExportDataViewModel
 import ca.uwaterloo.domain.TaxLine
+import ca.uwaterloo.utils.formatCurrency
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -202,7 +203,7 @@ fun TaxLineCard(line: TaxLine) {
                     Text("Line ${line.lineNumber}", fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     Text(line.title, fontSize = 12.sp, color = AppColors.Gray500)
                 }
-                val displayAmount = "$${formatAmount(line.amount)}"
+                val displayAmount = "$${formatCurrency(line.amount)}"
                 Text(displayAmount, fontWeight = FontWeight.Bold, color = AppColors.Green600)
             }
             HorizontalDivider(
@@ -273,7 +274,7 @@ private fun DatePickerModal(
 }
 
 private fun formatDateFromMillis(millis: Long): String {
-    // convert epoch millis (UTC) to MM/dd/yyyy
+    // convert epoch millis (UTC) to yy-MM-dd
     val totalDays = millis / 86400000
     // simple date calculation from epoch days
     var remaining = totalDays.toInt()
@@ -294,7 +295,7 @@ private fun formatDateFromMillis(millis: Long): String {
     }
     val day = remaining + 1
     month += 1
-    return "${month.toString().padStart(2, '0')}/${day.toString().padStart(2, '0')}/$year"
+    return "$year-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}"
 }
 
 private fun isLeapYear(year: Int): Boolean =

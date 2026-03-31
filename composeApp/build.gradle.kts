@@ -75,6 +75,8 @@ kotlin {
             implementation(libs.ktor.client.content.negotiation)
             implementation(libs.ktor.serialization.kotlinx.json)
             implementation(libs.kotlinx.serialization.json)
+
+            implementation("com.squareup.okio:okio:3.17.0")
         }
 
         commonTest.dependencies {
@@ -90,6 +92,7 @@ kotlin {
             implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutinesSwing)
             implementation(libs.ktor.client.java)
+            implementation("com.github.librepdf:openpdf:1.3.30")
         }
     }
 }

@@ -6,15 +6,18 @@ import ca.uwaterloo.domain.TaxLine
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlin.math.round
+import ca.uwaterloo.getPDFGenerator
+import ca.uwaterloo.getSafeDownloadFolder
+import ca.uwaterloo.showToast
+import ca.uwaterloo.utils.formatCurrency
 
 // UI State for Export Data
 data class ExportDataUiState(
     val taxLines: List<TaxLine> = emptyList(),
     val totalDeductible: String = "$0.00",
     val totalReceipts: Int = 0,
-    val startDate: String = "01/01/2025",
-    val endDate: String = "12/31/2025"
+    val startDate: String = "2025-01-01",
+    val endDate: String = "2025-12-31"
 )
 
 class ExportDataViewModel (
@@ -28,13 +31,18 @@ class ExportDataViewModel (
         model.addObserver { updateUiState() }
         model.loadTaxLines()
     }
-
     private fun updateUiState() {
-        // Load in data from Model
+        val state = _uiState.value
+
+        val filteredLines = model.getTaxLinesForRange(state.startDate, state.endDate)
+
+        val totalSum = filteredLines.sumOf { it.amount }
+        val totalReceipts = filteredLines.sumOf { it.receiptCount }
+
         _uiState.value = _uiState.value.copy(
-            taxLines = model.taxLines,
-            totalDeductible = "$${formatAmount(model.getTotalDeductible())}",
-            totalReceipts = model.getTotalReceiptCount()
+            taxLines = filteredLines,
+            totalDeductible = "$${formatCurrency(totalSum)}",
+            totalReceipts = totalReceipts
         )
     }
 
@@ -43,24 +51,34 @@ class ExportDataViewModel (
             startDate = startDate,
             endDate = endDate
         )
+        updateUiState()
     }
 
     fun exportCsv() {
-        // TODO: Implement CSV export
-        val csvContent = model.generateCSVData()
-        println("CSV Button Pressed")
+        val state = uiState.value
+        val folder = getSafeDownloadFolder()
+
+        if (folder.isNotEmpty()) {
+            val fullPath = "$folder/Tax_Export_${state.startDate}.csv"
+            try {
+                model.generateCSV(fullPath, state.taxLines)
+                showToast("CSV Saved to Downloads")
+            } catch (e: Exception) {
+                e.printStackTrace()
+                showToast("Error saving CSV")
+            }
+        }
     }
 
     fun exportPdf() {
-        // TODO: Implement PDF export
-        val pdfContent = model.generatePDFData()
-        println("PDF Button Pressed")
-    }
-
-    private fun formatAmount(amount: Double): String {
-        val rounded = round(amount * 100) / 100
-        val intPart = rounded.toLong()
-        val decPart = ((rounded - intPart) * 100).toInt()
-        return "$intPart.${decPart.toString().padStart(2, '0')}"
+        val state = uiState.value
+        val pdfGenerator = getPDFGenerator()
+        pdfGenerator.generateAndSave(
+            fileName = "Tax_Summary_${state.startDate}_to_${state.endDate}.pdf",
+            lines = state.taxLines,
+            total = state.totalDeductible,
+            startDate = state.startDate,
+            endDate = state.endDate
+        )
     }
 }

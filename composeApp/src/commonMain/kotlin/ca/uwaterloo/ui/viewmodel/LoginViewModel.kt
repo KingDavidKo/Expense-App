@@ -39,12 +39,11 @@ class LoginViewModel(
                     errorMessage = null,
                     successMessage = null
                 )
+                val success = model.login( //supabase call
 
-                val success = model.login(
                     email = _uiState.value.username,
                     password = _uiState.value.password
                 )
-
                 if (success) {
                     _uiState.value = _uiState.value.copy(isLoading = false)
                     onSuccess()
@@ -62,7 +61,6 @@ class LoginViewModel(
             }
         }
     }
-
     fun signUp() {
         viewModelScope.launch {
             try {
@@ -76,7 +74,6 @@ class LoginViewModel(
                     email = _uiState.value.username,
                     password = _uiState.value.password
                 )
-
                 if (success) {
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,

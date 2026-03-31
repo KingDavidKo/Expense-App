@@ -130,6 +130,31 @@ Agenda: presentation for sprint 3
 Present: all
 Present sprint 3 to TA and implement feedbacks (if any) before submission deadline at 6pm.
 
+Mar 23
+Agenda: figuring out requiremenets for sprint 4
+Present: all
+Our team had a discussion on the remaining requirements needed to implement for sprint 4.
+Amongst them, cloud storage on supabase and LLM capabilities were highlighted as priority
+We decided to use Gemini 2.5 flash as our LLM model for computer vision and tax line categorization
+
+Mar 25
+Agenda: delegation of tasks for sprint 4
+Present: all
+Our team assigned the responsibilites as following, and to be completed before the next team meeting on March 30th:
+Amanbir: Supabase and cloud DB linking 
+Marco: Computer vision for camera parsing, app IOS/Desktop compatibility 
+David: Export page of CSV and PDF
+Devin: user-friendly UI redesign for login/reset password/create account/log out and LLM categorization for CRA tax line
+
+Mar 30
+Aegenda: update on our tasks assigned and resolving merge conflicts
+Present: all
+Marco finished computer vision, Devin finished UI resdesign, which means amanbir can start the integration process into supabase.
+Devin finished LLM categorization, however, there's a merge conflict with Marco's computer vision so that will need to be resolved.
+David finished his assigned tasks and all features work as intended.
+
+
+
 
 
 

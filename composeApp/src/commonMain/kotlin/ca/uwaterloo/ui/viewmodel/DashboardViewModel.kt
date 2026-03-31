@@ -12,7 +12,8 @@ data class DashboardUiState(
     val expenses: List<Expense> = emptyList(),
     val totalExpenses: Double = 0.0,
     val businessExpenses: Double = 0.0,
-    val personalExpenses: Double = 0.0
+    val personalExpenses: Double = 0.0,
+    val shouldLogout: Boolean = false
 )
 
 class DashboardViewModel(

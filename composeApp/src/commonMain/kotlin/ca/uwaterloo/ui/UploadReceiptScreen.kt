@@ -23,15 +23,8 @@ import ca.uwaterloo.ui.theme.AppColors
 import ca.uwaterloo.domain.ScannedReceipt
 import ca.uwaterloo.ui.viewmodel.UploadReceiptViewModel
 import ca.uwaterloo.ui.viewmodel.UploadState
-import kotlin.math.round
+import ca.uwaterloo.utils.formatCurrency
 
-// Helper function for formatting currency
-private fun formatCurrency(amount: Double): String {
-    val rounded = round(amount * 100) / 100
-    val intPart = rounded.toLong()
-    val decPart = ((rounded - intPart) * 100).toInt()
-    return "$intPart.${decPart.toString().padStart(2, '0')}"
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

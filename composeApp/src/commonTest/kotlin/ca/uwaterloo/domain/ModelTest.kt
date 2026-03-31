@@ -41,11 +41,12 @@ class ModelTest {
     @Test
     fun outputCSVTest() {
         val model = Model(MockTaxRepository(), scope = testScope)
-        model.loadTaxLines()
-        val csv = model.generateCSVData()
+        val lines = model.getTaxLinesForRange("2026-01-01", "2026-12-31")
+        val csv = model.generateTaxTable(lines)
 
         assertTrue(csv.contains("Line Number"))
         assertTrue(csv.contains("8521"))
+        assertTrue(csv.contains("200.98"))
     }
 
     @Test

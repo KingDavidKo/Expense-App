@@ -2,7 +2,7 @@ erDiagram
     CATEGORY ||--o{ BUDGET : "categorizes"
     CATEGORY ||--o{ EXPENSE : "labels"
     BUDGET ||--o{ EXPENSE : "tracks"
-    TAX_LINE ||--o{ EXPENSE : "aggregates"
+    TAX_LINE ||--o{ EXPENSE : "defines_for"
 
     CATEGORY {
         string id PK
@@ -36,6 +36,4 @@ erDiagram
     TAX_LINE {
         string lineNumber PK
         string title
-        double amount
-        int receiptCount
     }

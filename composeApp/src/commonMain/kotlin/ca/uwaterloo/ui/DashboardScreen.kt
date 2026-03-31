@@ -9,7 +9,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.filled.TrendingDown
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.*
@@ -30,15 +29,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import ca.uwaterloo.ui.theme.AppColors
 import ca.uwaterloo.ui.viewmodel.DashboardViewModel
 import ca.uwaterloo.domain.Expense
-import kotlin.math.round
-
-// Helper function for formatting currency (KMP compatible)
-private fun formatCurrency(amount: Double): String {
-    val rounded = round(amount * 100) / 100
-    val intPart = rounded.toLong()
-    val decPart = ((rounded - intPart) * 100).toInt()
-    return "$intPart.${decPart.toString().padStart(2, '0')}"
-}
+import ca.uwaterloo.utils.formatCurrency
 
 @Composable
 fun DashboardScreen(

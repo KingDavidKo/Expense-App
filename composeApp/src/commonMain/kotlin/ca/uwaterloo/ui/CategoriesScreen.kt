@@ -13,7 +13,6 @@ import androidx.compose.material.icons.filled.CardGiftcard
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -32,15 +31,7 @@ import ca.uwaterloo.ui.theme.AppColors
 import ca.uwaterloo.ui.viewmodel.CategoriesViewModel
 import ca.uwaterloo.ui.viewmodel.Category
 import ca.uwaterloo.ui.viewmodel.RecentExpense
-import kotlin.math.round
-
-// Helper Function
-private fun formatCurrency(amount: Double): String {
-    val rounded = round(amount * 100) / 100
-    val intPart = rounded.toLong()
-    val decPart = ((rounded - intPart) * 100).toInt()
-    return "$intPart.${decPart.toString().padStart(2, '0')}"
-}
+import ca.uwaterloo.utils.formatCurrency
 
 @Composable
 fun CategoriesScreen(

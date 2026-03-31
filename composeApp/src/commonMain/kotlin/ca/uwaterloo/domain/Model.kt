@@ -14,6 +14,9 @@ import kotlinx.coroutines.launch
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 import ca.uwaterloo.data.SupabaseAuthRepository
+import okio.FileSystem
+import okio.Path.Companion.toPath
+import okio.SYSTEM
 
 
 class Model(
@@ -86,26 +89,42 @@ class Model(
         return total
     }
 
-    fun generateCSVData(): String {
-        // TODO: Implement this
-        val table = generateTaxTable()
-        println(table)
-        return table
+    fun generateCSV(fullPath: String, lines: List<TaxLine>) {
+        val table = generateTaxTable(lines)
+        val path = fullPath.toPath()
+        try {
+            path.parent?.let { FileSystem.SYSTEM.createDirectories(it) }
+            FileSystem.SYSTEM.write(path) {
+                writeUtf8(table)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 
-    fun generatePDFData(): String {
-        // TODO: Implement this
-        val table = generateTaxTable()
-        println(table)
-        return table
-    }
-
-    private fun generateTaxTable(): String {
+    fun generateTaxTable(lines: List<TaxLine>): String {
         var table = "Line Number, Title, Amount, Receipts\n"
-        for (line in _taxLines) {
-            table += "${line.lineNumber}, ${line.title}, ${line.amount}, ${line.receiptCount} \n"
+        for (line in lines) {
+            table += "${line.lineNumber}, ${line.title}, ${line.amount}, ${line.receiptCount}\n"
         }
         return table
+    }
+
+    fun getTaxLinesForRange(startDate: String, endDate: String): List<TaxLine> {
+        val filtered = _expenses.filter { it.date in startDate..endDate }
+
+        return filtered.groupBy { it.taxCategory.lowercase() }.map { (category, expensesInCategory) ->
+            val dbLookup = _taxLines.find {
+                it.title.equals(category, ignoreCase = true) || it.lineNumber == category
+            }
+
+            TaxLine(
+                lineNumber = dbLookup?.lineNumber ?: "NA",
+                title = dbLookup?.title ?: category.replaceFirstChar { it.uppercase() },
+                amount = expensesInCategory.sumOf { it.amount },
+                receiptCount = expensesInCategory.size
+            )
+        }
     }
 
     fun loadExpenses() {
@@ -346,11 +365,18 @@ class Model(
             val currentTaxLines = taxRepository.getTaxLines()
             if (currentTaxLines.isEmpty()) {
                 val initialLines = listOf(
-                    TaxLine("8521", "Motor vehicle expenses", 2450.00, 12),
-                    TaxLine("8810", "Business-use-of-home", 1800.00, 6),
-                    TaxLine("33099", "Medical expenses", 750.00, 5),
-                    TaxLine("34900", "Donations", 500.00, 3),
-                    TaxLine("9270", "Office expenses", 1200.00, 8)
+                    TaxLine("8521", "Business"),
+                    TaxLine("8810", "Home Office"),
+                    TaxLine("9270", "Office"),
+                    TaxLine("8523", "Travel"),
+                    TaxLine("8520", "Advertising"),
+                    TaxLine("9060", "Shipping"),
+                    TaxLine("8710", "Utilities"),
+                    TaxLine("33099", "Medical"),
+                    TaxLine("34900", "Charitable"),
+                    TaxLine("20800", "RRSP"),
+                    TaxLine("21400", "Childcare"),
+                    TaxLine("0000", "Personal")
                 )
                 taxRepository.saveTaxLines(initialLines)
                 loadTaxLines()

@@ -7,21 +7,17 @@ import ca.uwaterloo.domain.TaxLine
 @Entity(tableName = "tax_lines")
 data class TaxLineEntity(
     @PrimaryKey val lineNumber: String,
-    val title: String,
-    val amount: Double,
-    val receiptCount: Int
+    val title: String
 )
 
 fun TaxLineEntity.toDomain() = TaxLine(
     lineNumber,
     title,
-    amount,
-    receiptCount
+    amount = 0.0,
+    receiptCount = 0
 )
 
 fun TaxLine.toEntity() = TaxLineEntity(
     lineNumber,
-    title,
-    amount,
-    receiptCount
+    title
 )

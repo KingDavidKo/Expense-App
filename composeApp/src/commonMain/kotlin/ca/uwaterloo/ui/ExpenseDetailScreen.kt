@@ -20,14 +20,7 @@ import androidx.compose.ui.unit.sp
 import ca.uwaterloo.domain.Expense
 import ca.uwaterloo.ui.theme.AppColors
 import ca.uwaterloo.ui.viewmodel.ExpenseDetailViewModel
-import kotlin.math.round
-
-private fun formatCurrency(amount: Double): String {
-    val rounded = round(amount * 100) / 100
-    val intPart = rounded.toLong()
-    val decPart = ((rounded - intPart) * 100).toInt()
-    return "$intPart.${decPart.toString().padStart(2, '0')}"
-}
+import ca.uwaterloo.utils.formatCurrency
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

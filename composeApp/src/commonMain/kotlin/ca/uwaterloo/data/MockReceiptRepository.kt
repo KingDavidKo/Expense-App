@@ -9,7 +9,8 @@ class MockReceiptRepository : ReceiptRepository {
         merchant = "Canadian Tire",
         amount = 157.89,
         date = "2026-01-26",
-        taxCategory = "Business",
+        taxCategory = "business",
+        craTaxLineNumber = "8521",
         budgetCategory = "Fuel & Transport",
         creditCard = "**** 4532",
         items = listOf(

@@ -70,12 +70,15 @@ kotlin {
             implementation(project.dependencies.platform("io.github.jan-tennert.supabase:bom:3.0.0"))
             implementation("io.github.jan-tennert.supabase:auth-kt")
             implementation("io.github.jan-tennert.supabase:postgrest-kt")
-
+            implementation("io.github.jan-tennert.supabase:storage-kt")
             // Ktor HTTP Client
             implementation(libs.ktor.client.core)
             implementation(libs.ktor.client.content.negotiation)
             implementation(libs.ktor.serialization.kotlinx.json)
             implementation(libs.kotlinx.serialization.json)
+
+            // For image pulling from supabase
+            implementation("io.coil-kt:coil-compose:2.6.0")
 
             implementation("com.squareup.okio:okio:3.17.0")
         }

@@ -5,6 +5,8 @@ import ca.uwaterloo.domain.ExpenseRepository
 import io.github.jan.supabase.postgrest.from
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import io.github.jan.supabase.storage.storage
+import kotlinx.coroutines.IO
 
 class SupabaseExpenseRepository : ExpenseRepository {
 
@@ -29,6 +31,21 @@ class SupabaseExpenseRepository : ExpenseRepository {
                     eq("id", expense.id)
                 }
             }
+        }
+    }
+
+    suspend fun uploadReceiptImage(expenseId: String, imageBytes: ByteArray): String {
+        return withContext(Dispatchers.IO) {
+            val bucket = client.storage.from("receipts")
+            val fileName = "$expenseId.jpg"
+
+            // Pushing the actual file to the Storage Bucket
+            bucket.upload(fileName, imageBytes) {
+                upsert = true
+            }
+
+            // Getting the public URL so the DB can "point" to it
+            bucket.publicUrl(fileName)
         }
     }
 }

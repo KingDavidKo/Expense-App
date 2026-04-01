@@ -338,27 +338,54 @@ class Model(
     @OptIn(ExperimentalUuidApi::class)
     fun addExpense(receipt: ScannedReceipt) {
         scope.launch {
-            val normalizedTaxCategory = normalizeTaxCategory(receipt.taxCategory)
-            val normalizedBudgetCategory = normalizeBudgetCategory(receipt.budgetCategory)
-            val normalizedCraLine = normalizeCraTaxLineNumber(receipt.craTaxLineNumber)
-            val newExpense = Expense(
-                id = Uuid.random().toString(),
-                date = receipt.date,
-                merchant = receipt.merchant,
-                amount = receipt.amount,
-                taxCategory = normalizedTaxCategory,
-                craTaxLineNumber = normalizedCraLine,
-                budgetCategory = normalizedBudgetCategory,
-                description = receipt.items.joinToString(", ") { it.name },
-                receiptImagePath = receipt.imagePath
-            )
-            expenseRepository.saveExpense(newExpense)
-            val data = expenseRepository.getExpenses()
-            _expenses.clear()
-            _expenses.addAll(data)
-            syncTaxLinesWithExpenses(data)
-            notifyObservers()
+            try {
+                val expenseId = Uuid.random().toString()
+                var remoteImageUrl: String? = null
+
+                // Handle image upload
+                receipt.imagePath?.let { localPathString ->
+                    try {
+                        val path = localPathString.toPath()
+                        if (FileSystem.SYSTEM.exists(path)) {
+                            val imageBytes = FileSystem.SYSTEM.read(path) { readByteArray() }
+                            val repo = expenseRepository as? SupabaseExpenseRepository
+                            remoteImageUrl = repo?.uploadReceiptImage(expenseId, imageBytes)
+                        }
+                    } catch (imageError: Exception) {
+                        println("Image upload failed: ${imageError.message}")
+                    }
+                }
+
+                val newExpense = Expense(
+                    id = expenseId,
+                    date = receipt.date,
+                    merchant = receipt.merchant,
+                    amount = receipt.amount,
+                    taxCategory = normalizeTaxCategory(receipt.taxCategory),
+                    craTaxLineNumber = normalizeCraTaxLineNumber(receipt.craTaxLineNumber),
+                    budgetCategory = normalizeBudgetCategory(receipt.budgetCategory),
+                    description = receipt.items.joinToString(", ") { it.name },
+                    receiptImagePath = remoteImageUrl
+                )
+
+                expenseRepository.saveExpense(newExpense)
+
+                val data = expenseRepository.getExpenses()
+                _expenses.clear()
+                _expenses.addAll(data)
+                notifyObservers()
+
+                syncTaxLinesWithExpenses(data)
+
+            } catch (e: Exception) {
+                println("Upload/Save Failed: ${e.message}")
+            }
         }
+    }
+
+    suspend fun uploadImage(imageId: String, bytes: ByteArray): String? {
+        val repo = expenseRepository as? SupabaseExpenseRepository
+        return repo?.uploadReceiptImage(imageId, bytes)
     }
 
     fun getTaxCategories(): List<String> {
@@ -388,6 +415,9 @@ class Model(
         val definitions = getCraTaxLinesForScanning().associateBy { it.lineNumber }
         val aggregates = mutableMapOf<String, Pair<Double, Int>>()
 
+        // Get the current user ID from Supabase
+        val currentUserId = SupabaseClient.client.auth.currentUserOrNull()?.id
+
         for (expense in expenses) {
             val lineNumber = if (expense.craTaxLineNumber.isNotBlank()
                 && definitions.containsKey(expense.craTaxLineNumber)
@@ -402,12 +432,23 @@ class Model(
 
         val updatedLines = definitions.values.map { line ->
             val aggregate = aggregates[line.lineNumber] ?: (0.0 to 0)
-            line.copy(amount = aggregate.first, receiptCount = aggregate.second)
+            TaxLine(
+                lineNumber = line.lineNumber,
+                title = line.title,
+                amount = aggregate.first,
+                receiptCount = aggregate.second,
+                userId = currentUserId
+            )
         }.sortedBy { it.lineNumber }
 
-        taxRepository.saveTaxLines(updatedLines)
         _taxLines.clear()
         _taxLines.addAll(updatedLines)
+
+        try {
+            taxRepository.saveTaxLines(updatedLines)
+        } catch (e: Exception) {
+            println("Tax Sync Error: ${e.message}")
+        }
     }
 
     private fun normalizeTaxCategory(raw: String): String {
@@ -445,9 +486,18 @@ class Model(
     }
 
     private fun normalizeCraTaxLineNumber(raw: String): String {
-        val value = raw.trim()
-        val allowed = supportedCraTaxLines.map { it.lineNumber }
-        return if (value.isNotBlank() && value in allowed) value else "0000"
+        val value = raw.trim().lowercase()
+
+        // If we already have a valid numeric CRA code, keep it
+        if (value.matches(Regex("\\d+"))) return value
+
+        // Map category names to actual CRA Line Numbers
+        return when (value) {
+            "medical", "health" -> "33099"  // Official CRA code for Medical
+            "business"          -> "8521"   // Example Business code
+            "charitable"        -> "34900"  // Official CRA code for Donations
+            else -> "0000"                  // Fallback to Personal
+        }
     }
 
     // Supabase login

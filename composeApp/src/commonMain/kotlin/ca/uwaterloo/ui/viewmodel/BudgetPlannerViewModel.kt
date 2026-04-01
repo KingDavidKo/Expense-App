@@ -2,6 +2,7 @@ package ca.uwaterloo.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import ca.uwaterloo.domain.Budget
+import ca.uwaterloo.domain.BudgetCategoryOption
 import ca.uwaterloo.domain.Model
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -12,6 +13,7 @@ data class BudgetPlannerUiState(
     val totalSpent: Double = 0.0,
     val overallPercentage: Double = 0.0,
     val budgets: List<Budget> = emptyList(),
+    val availableCategories: List<BudgetCategoryOption> = emptyList(),
     val ytdTotalExpenses: Double = 0.0,
     val ytdBusinessExpenses: Double = 0.0,
     val ytdTaxSavings: Double = 0.0,
@@ -38,6 +40,7 @@ class BudgetPlannerViewModel(private val model: Model) : ViewModel() {
             totalSpent = totalSpent,
             overallPercentage = percentage,
             budgets = model.getBudgetsWithActualSpent(),
+            availableCategories = model.getCategoryOptions(),
             ytdTotalExpenses = model.getTotalExpenses(),
             ytdBusinessExpenses = model.getBusinessExpenses(),
             ytdTaxSavings = 0.0, // TODO: implement when tax calculation is available

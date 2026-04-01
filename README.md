@@ -7,7 +7,7 @@
 [Here's our Project Proposal](https://git.uwaterloo.ca/dyli/monkey/-/wikis/Project-Proposal)\
 [Here's our UML Diagram](https://git.uwaterloo.ca/dyli/monkey/-/blob/main/Mermaid.js?ref_type=heads)
 
-
+Note to TA/Prof/whoever marking our project: after you pull our changes, please do a cold boot otherwise you won't be able to log in or create account. Furthermore, if you are using school wifi, please ensure that you have hotspot enabled. The app requests sometimes gets blocked by the university.
 
 This is a Kotlin Multiplatform project targeting Android, iOS, Desktop (JVM).
 

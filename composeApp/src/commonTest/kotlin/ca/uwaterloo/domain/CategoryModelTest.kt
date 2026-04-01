@@ -1,5 +1,6 @@
 package ca.uwaterloo.domain
 
+import ca.uwaterloo.createTestModel
 import ca.uwaterloo.data.MockBudgetRepository
 import ca.uwaterloo.data.MockCategoryRepository
 import ca.uwaterloo.data.MockExpenseRepository
@@ -11,7 +12,7 @@ import kotlin.test.assertTrue
 
 class CategoryModelTest {
 
-    private fun createModel() = Model(
+    private fun createModel() = createTestModel(
         categoryRepository = MockCategoryRepository(),
         budgetRepository = MockBudgetRepository(),
         expenseRepository = MockExpenseRepository(),
@@ -35,10 +36,11 @@ class CategoryModelTest {
         val model = createModel()
         model.loadCategories()
 
-        val names = model.getTaxCategories()
-        assertEquals(4, names.size)
-        assertTrue(names.contains("Business Expense"))
-        assertTrue(names.contains("Personal"))
+        val ids = model.getTaxCategories()
+        assertEquals(4, ids.size)
+        // getTaxCategories() returns category IDs, not names
+        assertTrue(ids.contains("business"))
+        assertTrue(ids.contains("personal"))
     }
 
     @Test

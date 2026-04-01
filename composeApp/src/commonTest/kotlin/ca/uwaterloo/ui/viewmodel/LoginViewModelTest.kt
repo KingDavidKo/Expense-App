@@ -9,7 +9,7 @@ import kotlin.test.assertEquals
 class LoginViewModelTest {
     @Test
     fun updateFieldsAndClearResetsState() {
-        val viewModel = LoginViewModel(Model(scope = CoroutineScope(Dispatchers.Unconfined)))
+        val viewModel = LoginViewModel(ca.uwaterloo.createTestModel())
         viewModel.updateUsername("user@example.com")
         viewModel.updatePassword("password123") // test credentials
         assertEquals("user@example.com", viewModel.uiState.value.username)

@@ -9,14 +9,14 @@ import kotlin.test.assertEquals
 class ResetPasswordViewModelTest {
     @Test
     fun updateEmailUpdatesState() {
-        val viewModel = ResetPasswordViewModel(Model(scope = CoroutineScope(Dispatchers.Unconfined)))
+        val viewModel = ResetPasswordViewModel(ca.uwaterloo.createTestModel())
         viewModel.updateEmail("reset@example.com") // update email tests
         assertEquals("reset@example.com", viewModel.uiState.value.email)
     }
 
     @Test
     fun sendResetLinkWithBlankEmailSetsValidationError() {
-        val viewModel = ResetPasswordViewModel(Model(scope = CoroutineScope(Dispatchers.Unconfined)))
+        val viewModel = ResetPasswordViewModel(ca.uwaterloo.createTestModel())
         viewModel.sendResetLink()
         assertEquals("Email is required", viewModel.uiState.value.errorMessage)
     }

@@ -9,7 +9,7 @@ import kotlin.test.assertTrue
 class BudgetPlannerViewModelTest {
     @Test
     fun initialStateHasBudgets() {
-        val viewModel = BudgetPlannerViewModel(Model(scope = CoroutineScope(Dispatchers.Unconfined)))
+        val viewModel = BudgetPlannerViewModel(ca.uwaterloo.createTestModel())
         assertTrue(viewModel.uiState.value.budgets.isNotEmpty())
     }
 }

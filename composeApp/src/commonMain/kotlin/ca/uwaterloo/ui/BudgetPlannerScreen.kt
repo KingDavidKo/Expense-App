@@ -1,8 +1,10 @@
 package ca.uwaterloo.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.sp
 import ca.uwaterloo.ui.theme.AppColors
 import ca.uwaterloo.domain.Budget
+import ca.uwaterloo.domain.BudgetCategoryOption
 import ca.uwaterloo.ui.viewmodel.BudgetPlannerViewModel
 import kotlin.math.abs
 import kotlin.math.min
@@ -208,6 +211,7 @@ fun BudgetPlannerScreen(
         items(uiState.budgets) { budget ->
             BudgetCategoryCard(
                 budget = budget,
+                categoryOptions = uiState.availableCategories,
                 onEdit = {
                     budgetBeingEdited = budget
                     editedBudgetName = budget.name
@@ -375,6 +379,7 @@ fun BudgetPlannerScreen(
 @Composable
 fun BudgetCategoryCard(
     budget: Budget,
+    categoryOptions: List<BudgetCategoryOption>,
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
@@ -420,6 +425,48 @@ fun BudgetCategoryCard(
                         fontSize = 12.sp,
                         color = AppColors.Gray500
                     )
+
+                    val selectedCategoryIds = budget.categoryId
+                        .split(",")
+                        .map { it.trim() }
+                        .filter { it.isNotEmpty() }
+                    val categoriesById = categoryOptions.associateBy { it.id }
+                    val selectedCategories = selectedCategoryIds.mapNotNull { categoriesById[it] }
+
+                    if (selectedCategories.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            selectedCategories.forEach { category ->
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(22.dp)
+                                            .clip(CircleShape)
+                                            .background(getCategoryColor(category.color)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = getCategoryIcon(category.icon),
+                                            contentDescription = null,
+                                            tint = getCategoryIconColor(category.color),
+                                            modifier = Modifier.size(12.dp)
+                                        )
+                                    }
+                                    Text(
+                                        text = category.name,
+                                        fontSize = 11.sp,
+                                        color = AppColors.Gray600
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
 
                 when (budgetStatus.status) { // status icon logic, shows visual feedback based on budget health
@@ -576,6 +623,48 @@ fun BudgetCategoryCard(
                 }
             }
         }
+    }
+}
+
+private fun getCategoryColor(color: String): Color {
+    return when (color) {
+        "blue" -> AppColors.Blue100
+        "orange" -> AppColors.Orange100
+        "green" -> AppColors.Green100
+        "purple" -> AppColors.Purple100
+        "teal" -> Color(0xFFCCFBF1)
+        "pink" -> Color(0xFFFCE7F3)
+        "gray" -> AppColors.Gray100
+        "red" -> Color(0xFFFEE2E2)
+        else -> AppColors.Gray100
+    }
+}
+
+private fun getCategoryIconColor(color: String): Color {
+    return when (color) {
+        "orange" -> AppColors.Orange600
+        "blue" -> AppColors.Blue600
+        "green" -> AppColors.Green600
+        "purple" -> AppColors.Purple600
+        "teal" -> Color(0xFF0D9488)
+        "pink" -> Color(0xFFDB2777)
+        "gray" -> AppColors.Gray600
+        "red" -> AppColors.Red600
+        else -> AppColors.Gray600
+    }
+}
+
+private fun getCategoryIcon(icon: String): androidx.compose.ui.graphics.vector.ImageVector {
+    return when (icon) {
+        "car" -> Icons.Default.DirectionsCar
+        "cart" -> Icons.Default.ShoppingCart
+        "movie" -> Icons.Default.Movie
+        "briefcase" -> Icons.Default.Work
+        "wallet" -> Icons.Default.AccountBalanceWallet
+        "restaurant" -> Icons.Default.Restaurant
+        "bolt" -> Icons.Default.Bolt
+        "medical" -> Icons.Default.LocalHospital
+        else -> Icons.Default.Category
     }
 }
 

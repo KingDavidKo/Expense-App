@@ -452,7 +452,11 @@ class Model(
 
     // Supabase login
     suspend fun login(email: String, password: String): Boolean {
-        return authRepository.login(email, password)
+        val success = authRepository.login(email, password)
+        if (success) {
+            seedDatabase()
+        }
+        return success
     }
 
     // Supabase signup
@@ -468,6 +472,7 @@ class Model(
 
     fun seedDatabase() {
         scope.launch {
+            // 1. Seed Categories (The 4 fixed buckets)
             val currentCategories = categoryRepository.getCategories()
             if (currentCategories.isEmpty()) {
                 val initialCategories = listOf(
@@ -480,45 +485,13 @@ class Model(
                 loadCategories()
             }
 
-            val currentExpenses = expenseRepository.getExpenses()
-            if (currentExpenses.isEmpty()) {
-                val initialExpenses = listOf(
-                    Expense("1", "2026-01-24", "Tim Hortons", 12.50, "personal", "0000", "Dining Out", "Coffee & Donuts"),
-                    Expense("2", "2026-01-23", "Staples", 89.99, "business", "9270", "Business Expenses", "Office Supplies"),
-                    Expense("3", "2026-01-22", "Shell", 65.00, "business", "8521", "Fuel & Transport", "Fuel"),
-                    Expense("4", "2026-01-21", "Steam", 123.45, "personal", "0000", "Entertainment", "Game"),
-                    Expense("5", "2026-01-20", "Amazon.ca", 45.99, "business", "9270", "Business Expenses", "Tech Equipment")
-                )
-                initialExpenses.forEach { expenseRepository.saveExpense(it) }
-                loadExpenses()
-            }
-
-            val currentBudgets = budgetRepository.getBudgets()
-            if (currentBudgets.isEmpty()) {
-                val initialBudgets = listOf(
-                    Budget("business", "Business Expenses", 500.0, 0.0, "Monthly", "business"),
-                    Budget("personal", "Personal Spending", 300.0, 0.0, "Monthly", "personal"),
-                    Budget("dining", "Dining Out", 150.0, 0.0, "Monthly", "dining"),
-                    Budget("fuel", "Fuel & Transport", 200.0, 0.0, "Monthly", "fuel")
-                )
-
-                initialBudgets.forEach {
-                    budgetRepository.saveBudget(it)
-                }
-                loadBudget()
-            }
-
+            // 2. Seed Tax Lines (The 12+ CRA categories)
             val currentTaxLines = taxRepository.getTaxLines()
             if (currentTaxLines.isEmpty()) {
-                val initialLines = supportedCraTaxLines
-                taxRepository.saveTaxLines(initialLines)
+                taxRepository.saveTaxLines(supportedCraTaxLines)
                 loadTaxLines()
             }
 
-            val expenseData = expenseRepository.getExpenses()
-            _expenses.clear()
-            _expenses.addAll(expenseData)
-            syncTaxLinesWithExpenses(expenseData)
             notifyObservers()
         }
     }

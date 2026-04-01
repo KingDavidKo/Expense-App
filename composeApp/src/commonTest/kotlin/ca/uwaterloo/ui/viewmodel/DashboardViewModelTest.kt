@@ -9,7 +9,7 @@ import kotlin.test.assertTrue
 class DashboardViewModelTest {
     @Test
     fun initialStateHasExpenses() {
-        val viewModel = DashboardViewModel(Model(scope = CoroutineScope(Dispatchers.Unconfined)))
+        val viewModel = DashboardViewModel(ca.uwaterloo.createTestModel())
         assertTrue(viewModel.uiState.value.expenses.isNotEmpty())
     }
 }

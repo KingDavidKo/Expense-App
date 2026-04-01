@@ -9,7 +9,7 @@ import kotlin.test.assertTrue
 class CreateBudgetViewModelTest {
     @Test
     fun initialStateHasAvailableCategories() {
-        val viewModel = CreateBudgetViewModel(Model(scope = CoroutineScope(Dispatchers.Unconfined)))
+        val viewModel = CreateBudgetViewModel(ca.uwaterloo.createTestModel())
         assertTrue(viewModel.uiState.value.availableCategories.isNotEmpty())
     }
 }

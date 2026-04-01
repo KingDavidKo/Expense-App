@@ -1,5 +1,6 @@
 package ca.uwaterloo.domain
 
+import ca.uwaterloo.createTestModel
 import ca.uwaterloo.data.MockTaxRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -12,24 +13,27 @@ class ModelTest {
 
     @Test
     fun totalDeductibleCalculationTest () {
-        val model = Model(MockTaxRepository(), scope = testScope)
+        val model = createTestModel(taxRepository = MockTaxRepository(), scope = testScope)
         model.loadTaxLines()
 
         val total = model.getTotalDeductible()
-        assertEquals(6700.00, total)
+        // After init, syncTaxLinesWithExpenses aggregates from mock expenses:
+        // Business(8521)=65.00, Office(9270)=89.99+45.99=135.98 → total = 200.98
+        assertEquals(200.98, kotlin.math.round(total * 100) / 100)
     }
 
     @Test
     fun totalReceiptCountTest() {
-        val model = Model(MockTaxRepository(), scope = testScope)
+        val model = createTestModel(taxRepository = MockTaxRepository(), scope = testScope)
         model.loadTaxLines()
 
-        assertEquals(34, model.getTotalReceiptCount())
+        // After init, syncTaxLinesWithExpenses counts 5 mock expenses across tax lines
+        assertEquals(5, model.getTotalReceiptCount())
     }
 
     @Test
     fun observerNotificationTest() {
-        val model = Model(MockTaxRepository(), scope = testScope)
+        val model = createTestModel(taxRepository = MockTaxRepository(), scope = testScope)
 
         var wasNotified = false
 
@@ -40,7 +44,7 @@ class ModelTest {
 
     @Test
     fun outputCSVTest() {
-        val model = Model(MockTaxRepository(), scope = testScope)
+        val model = createTestModel(taxRepository = MockTaxRepository(), scope = testScope)
         val lines = model.getTaxLinesForRange("2026-01-01", "2026-12-31")
         val csv = model.generateTaxTable(lines)
 
@@ -51,7 +55,7 @@ class ModelTest {
 
     @Test
     fun addBudgetAndNotificationTest() {
-        val model = Model(MockTaxRepository(), scope = testScope)
+        val model = createTestModel(taxRepository = MockTaxRepository(), scope = testScope)
         model.loadBudget()
 
         val initialCount = model.budgets.size

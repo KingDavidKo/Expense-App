@@ -1,15 +1,14 @@
 package ca.uwaterloo.ui.viewmodel
 
-import ca.uwaterloo.domain.Model
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
 class ExportDataViewModelTest {
     @Test
     fun initialStateHasTaxLines() {
-        val viewModel = ExportDataViewModel(Model(scope = CoroutineScope(Dispatchers.Unconfined)))
+        val viewModel = ExportDataViewModel(ca.uwaterloo.createTestModel())
+        // Mock expenses are dated 2026; update range to match
+        viewModel.updateDateRange("2026-01-01", "2026-12-31")
         assertTrue(viewModel.uiState.value.taxLines.isNotEmpty())
     }
 }

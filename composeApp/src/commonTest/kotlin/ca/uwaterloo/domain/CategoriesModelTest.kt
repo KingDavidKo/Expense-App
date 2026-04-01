@@ -1,16 +1,15 @@
 package ca.uwaterloo.domain
 
+import ca.uwaterloo.createTestModel
 import ca.uwaterloo.ui.viewmodel.CategoriesViewModel
 import ca.uwaterloo.data.MockExpenseRepository
 import ca.uwaterloo.data.MockReceiptRepository
 import ca.uwaterloo.data.MockTaxRepository
-import ca.uwaterloo.domain.Model
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class CategoriesViewModelTest {
@@ -18,7 +17,7 @@ class CategoriesViewModelTest {
 
     @Test
     fun initialState_isPopulatedFromModelExpenses() {
-        val model = Model(
+        val model = createTestModel(
             taxRepository = MockTaxRepository(),
             expenseRepository = MockExpenseRepository(),
             receiptRepository = MockReceiptRepository(),
@@ -33,7 +32,7 @@ class CategoriesViewModelTest {
 
     @Test
     fun businessAndPersonalTotals_matchMockExpenseRepository() {
-        val model = Model(
+        val model = createTestModel(
             taxRepository = MockTaxRepository(),
             expenseRepository = MockExpenseRepository(),
             receiptRepository = MockReceiptRepository(),
@@ -61,7 +60,7 @@ class CategoriesViewModelTest {
 
     @Test
     fun recentByCategory_containsExpectedMerchants() {
-        val model = Model(
+        val model = createTestModel(
             taxRepository = MockTaxRepository(),
             expenseRepository = MockExpenseRepository(),
             receiptRepository = MockReceiptRepository(),

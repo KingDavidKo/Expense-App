@@ -9,7 +9,7 @@ import kotlin.test.assertEquals
 class UploadReceiptViewModelTest {
     @Test
     fun initialStateIsUploadInitial() {
-        val viewModel = UploadReceiptViewModel(Model(scope = CoroutineScope(Dispatchers.Unconfined)))
+        val viewModel = UploadReceiptViewModel(ca.uwaterloo.createTestModel())
         assertEquals(UploadState.Initial, viewModel.uiState.value.uploadState)
     }
 }

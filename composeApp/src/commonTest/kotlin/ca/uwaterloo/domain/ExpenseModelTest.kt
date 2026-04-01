@@ -1,5 +1,6 @@
 package ca.uwaterloo.domain
 
+import ca.uwaterloo.createTestModel
 import ca.uwaterloo.data.MockExpenseRepository
 import ca.uwaterloo.data.MockReceiptRepository
 import kotlinx.coroutines.CoroutineScope
@@ -10,7 +11,7 @@ import kotlin.test.assertTrue
 
 class ExpenseModelTest {
 
-    private fun createModel() = Model(
+    private fun createModel() = createTestModel(
         expenseRepository = MockExpenseRepository(),
         receiptRepository = MockReceiptRepository(),
         scope = CoroutineScope(Dispatchers.Unconfined)

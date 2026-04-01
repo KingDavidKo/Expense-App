@@ -1,7 +1,7 @@
 package ca.uwaterloo.domain
 
+import ca.uwaterloo.createTestModel
 import ca.uwaterloo.data.MockExpenseRepository
-import ca.uwaterloo.data.MockTaxRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlin.math.round
@@ -14,7 +14,7 @@ class DashboardModelTest {
 
     @Test
     fun totalExpensesCalculationTest() {
-        val model = Model(expenseRepository = MockExpenseRepository(), scope = testScope)
+        val model = createTestModel(expenseRepository = MockExpenseRepository(), scope = testScope)
         model.loadExpenses()
 
         assertEquals(336.93, round(model.getTotalExpenses() * 100) / 100)
@@ -22,7 +22,7 @@ class DashboardModelTest {
 
     @Test
     fun businessExpensesCalculationTest() {
-        val model = Model(expenseRepository = MockExpenseRepository(), scope = testScope)
+        val model = createTestModel(expenseRepository = MockExpenseRepository(), scope = testScope)
         model.loadExpenses()
 
         assertEquals(200.98, round(model.getBusinessExpenses() * 100) / 100)
@@ -30,7 +30,7 @@ class DashboardModelTest {
 
     @Test
     fun personalExpensesCalculationTest() {
-        val model = Model(expenseRepository = MockExpenseRepository(), scope = testScope)
+        val model = createTestModel(expenseRepository = MockExpenseRepository(), scope = testScope)
         model.loadExpenses()
 
         assertEquals(135.95, round(model.getPersonalExpenses() * 100) / 100)
@@ -38,7 +38,7 @@ class DashboardModelTest {
 
     @Test
     fun observerNotificationTest() {
-        val model = Model(expenseRepository = MockExpenseRepository(), scope = testScope)
+        val model = createTestModel(expenseRepository = MockExpenseRepository(), scope = testScope)
 
         var wasNotified = false
         model.addObserver { wasNotified = true }
@@ -49,7 +49,7 @@ class DashboardModelTest {
 
     @Test
     fun expensesLoadedAfterLoadCallTest() {
-        val model = Model(expenseRepository = MockExpenseRepository(), scope = testScope)
+        val model = createTestModel(expenseRepository = MockExpenseRepository(), scope = testScope)
         model.loadExpenses()
 
         assertTrue(model.expenses.isNotEmpty())

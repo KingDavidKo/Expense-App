@@ -14,8 +14,6 @@ import kotlinx.coroutines.launch
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 import ca.uwaterloo.data.SupabaseAuthRepository
-import ca.uwaterloo.data.SupabaseClient
-import io.github.jan.supabase.auth.auth
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
 import okio.FileSystem
@@ -86,7 +84,7 @@ class Model(
     fun loadTaxLines() {
         scope.launch {
             try {
-                if (SupabaseClient.client.auth.currentSessionOrNull() != null) {
+                if (authRepository.isLoggedIn()) {
                     val data = taxRepository.getTaxLines()
                     _taxLines.clear()
                     _taxLines.addAll(data)
@@ -154,7 +152,7 @@ class Model(
         scope.launch {
             try {
                 // Only fetch if we have a session
-                if (SupabaseClient.client.auth.currentSessionOrNull() != null) {
+                if (authRepository.isLoggedIn()) {
                     val data = expenseRepository.getExpenses()
                     _expenses.clear()
                     _expenses.addAll(data)
@@ -233,7 +231,7 @@ class Model(
     fun loadCategories() {
         scope.launch {
             try {
-                if (SupabaseClient.client.auth.currentSessionOrNull() != null) {
+                if (authRepository.isLoggedIn()) {
                     val data = categoryRepository.getCategories()
                     _categories.clear()
                     _categories.addAll(data)
@@ -248,7 +246,7 @@ class Model(
     fun loadBudget() {
         scope.launch {
             try {
-                if (SupabaseClient.client.auth.currentSessionOrNull() != null) {
+                if (authRepository.isLoggedIn()) {
                     val data = budgetRepository.getBudgets()
                     _budgets.clear()
                     _budgets.addAll(data)
@@ -418,7 +416,7 @@ class Model(
         val aggregates = mutableMapOf<String, Pair<Double, Int>>()
 
         // Get the current user ID from Supabase
-        val currentUserId = SupabaseClient.client.auth.currentUserOrNull()?.id
+        val currentUserId = authRepository.getCurrentUserId()
 
         for (expense in expenses) {
             val lineNumber = if (expense.craTaxLineNumber.isNotBlank()
@@ -525,7 +523,7 @@ class Model(
     fun seedDatabase() {
         scope.launch(Dispatchers.IO) {
             try {
-                val userId = SupabaseClient.client.auth.currentUserOrNull()?.id
+                val userId = authRepository.getCurrentUserId()
                 if (userId == null) {
                     println("DEBUG: Seed skipped - No authenticated user found.")
                     return@launch

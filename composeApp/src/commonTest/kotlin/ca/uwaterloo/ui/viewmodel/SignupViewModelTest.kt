@@ -9,7 +9,7 @@ import kotlin.test.assertEquals
 class SignupViewModelTest {
     @Test
     fun updateFunctionsMutateUiState() {
-        val viewModel = SignupViewModel(Model(scope = CoroutineScope(Dispatchers.Unconfined)))
+        val viewModel = SignupViewModel(ca.uwaterloo.createTestModel())
         viewModel.updateName("Jane Doe")
         viewModel.updateEmail("jane@example.com")
         viewModel.updatePassword("password123")
@@ -22,7 +22,7 @@ class SignupViewModelTest {
 
     @Test
     fun signUpWithBlankNameSetsValidationError() {
-        val viewModel = SignupViewModel(Model(scope = CoroutineScope(Dispatchers.Unconfined)))
+        val viewModel = SignupViewModel(ca.uwaterloo.createTestModel())
         viewModel.signUp()
         assertEquals("Full name is required", viewModel.uiState.value.errorMessage)
     }

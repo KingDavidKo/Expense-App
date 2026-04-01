@@ -241,11 +241,19 @@ fun BudgetPlannerScreen(
                         fontWeight = FontWeight.Medium
                     )
 
-                    InsightRow(
-                        bullet = "✓",
-                        bulletColor = AppColors.Green600,
-                        text = "You're ${((uiState.totalBudget - uiState.totalSpent) / uiState.totalBudget * 100).toInt()}% under your total budget - nicely done!"
-                    )
+                    if (uiState.totalBudget > 0 && uiState.totalSpent <= uiState.totalBudget) {
+                        InsightRow(
+                            bullet = "✓",
+                            bulletColor = AppColors.Green600,
+                            text = "You're ${((uiState.totalBudget - uiState.totalSpent) / uiState.totalBudget * 100).toInt()}% under your total budget - nicely done!"
+                        )
+                    } else if (uiState.totalBudget > 0) {
+                        InsightRow(
+                            bullet = "⚠",
+                            bulletColor = AppColors.Red600,
+                            text = "You've exceeded your total budget by ${((uiState.totalSpent - uiState.totalBudget) / uiState.totalBudget * 100).toInt()}% - consider reviewing your spending."
+                        )
+                    }
 
                     InsightRow(
                         bullet = "•",
@@ -253,11 +261,13 @@ fun BudgetPlannerScreen(
                         text = "Business expenses are on track for tax deductions"
                     )
 
-                    InsightRow(
-                        bullet = "•",
-                        bulletColor = AppColors.Purple600,
-                        text = "Consider setting aside $${formatCurrency((uiState.totalBudget - uiState.totalSpent) * 0.3)} CAD for your 2026 tax year"
-                    )
+                    if (uiState.totalBudget > uiState.totalSpent) {
+                        InsightRow(
+                            bullet = "•",
+                            bulletColor = AppColors.Purple600,
+                            text = "Consider setting aside $${formatCurrency((uiState.totalBudget - uiState.totalSpent) * 0.3)} CAD for your 2026 tax year"
+                        )
+                    }
                 }
             }
         }

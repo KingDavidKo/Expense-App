@@ -24,6 +24,8 @@ import ca.uwaterloo.domain.ScannedReceipt
 import ca.uwaterloo.ui.viewmodel.UploadReceiptViewModel
 import ca.uwaterloo.ui.viewmodel.UploadState
 import ca.uwaterloo.utils.formatCurrency
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -371,6 +373,8 @@ private fun ScannedContent(
     onRescan: () -> Unit,
     onSave: () -> Unit
 ) {
+    var amountText by remember(data.merchant) { mutableStateOf(formatCurrency(data.amount)) }
+
     // Success Banner
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -440,14 +444,33 @@ private fun ScannedContent(
             )
 
             // Amount
-            FormField(
-                label = "Amount (CAD)",
-                value = formatCurrency(data.amount),
-                onValueChange = {
-                    val newAmount = it.toDoubleOrNull() ?: data.amount
-                    onDataChange(data.copy(amount = newAmount))
-                }
-            )
+            Column {
+                Text(
+                    text = "Amount (CAD)",
+                    fontSize = 14.sp,
+                    color = AppColors.Gray600
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                OutlinedTextField(
+                    value = amountText,
+                    onValueChange = { newText ->
+                        if (newText.isEmpty() || newText.matches(Regex("^\\d*\\.?\\d{0,2}$"))) {
+                            amountText = newText
+                            newText.toDoubleOrNull()?.let { parsed ->
+                                onDataChange(data.copy(amount = parsed))
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(8.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        unfocusedContainerColor = Color.White,
+                        focusedContainerColor = Color.White
+                    ),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                )
+            }
 
             // Date
             FormField(
@@ -485,14 +508,6 @@ private fun ScannedContent(
                     onCategoryChange = { onDataChange(data.copy(budgetCategory = it)) }
                 )
             }
-
-            // Credit Card (read-only)
-            FormField(
-                label = "Credit Card",
-                value = data.creditCard,
-                onValueChange = {},
-                readOnly = true
-            )
 
             // Items
             Column {

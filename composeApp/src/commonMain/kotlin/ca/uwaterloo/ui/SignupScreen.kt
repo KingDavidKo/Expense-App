@@ -61,7 +61,8 @@ fun SignupScreen( // screen entry and usage
             uiState.email.isNotBlank() &&
             uiState.password.length >= 6 &&
             uiState.confirmPassword.length >= 6 &&
-            !uiState.isLoading
+            !uiState.isLoading &&
+            !uiState.accountCreated
 
     Box(
         modifier = Modifier

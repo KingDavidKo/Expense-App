@@ -73,9 +73,22 @@ class JvmPDFGenerator : PDFGenerator {
 actual fun getPDFGenerator(): PDFGenerator = JvmPDFGenerator()
 
 actual fun showToast(message: String) {
-    println("TOAST: $message")
+    javax.swing.SwingUtilities.invokeLater {
+        javax.swing.JOptionPane.showMessageDialog(
+            null,
+            message,
+            "Notification",
+            javax.swing.JOptionPane.INFORMATION_MESSAGE
+        )
+    }
 }
 actual fun getPlatform(): Platform = JVMPlatform()
+
+actual fun shareFile(filePath: String) {
+    // On Desktop, files are saved to ~/Downloads — no share sheet needed
+}
+
+actual val hasCamera: Boolean = false
 
 actual fun getSafeDownloadFolder(): String {
     val home = System.getProperty("user.home")

@@ -1,4 +1,4 @@
-TEAM_ID=
+TEAM_ID=L77VTDB392
 
 PRODUCT_NAME=ExpenseTracker
 PRODUCT_BUNDLE_IDENTIFIER=ca.uwaterloo.ExpenseTracker$(TEAM_ID)

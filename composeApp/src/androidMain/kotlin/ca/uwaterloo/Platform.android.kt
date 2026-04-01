@@ -92,3 +92,5 @@ actual fun shareFile(filePath: String) {
     // On Android, files are saved to public Downloads — no share sheet needed
 }
 
+actual val hasCamera: Boolean = true
+

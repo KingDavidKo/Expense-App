@@ -17,3 +17,4 @@ expect fun getPDFGenerator(): PDFGenerator
 expect fun getSafeDownloadFolder(): String
 expect fun showToast(message: String)
 expect fun shareFile(filePath: String)
+expect val hasCamera: Boolean

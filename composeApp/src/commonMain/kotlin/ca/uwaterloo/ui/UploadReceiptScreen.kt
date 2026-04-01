@@ -107,72 +107,74 @@ private fun InitialUploadContent(
     onCameraClick: () -> Unit,
     onFileClick: () -> Unit
 ) {
-    // Camera Capture Card
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = AppColors.Blue100)
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .border(
-                    width = 2.dp,
-                    color = AppColors.Blue600.copy(alpha = 0.5f),
-                    shape = RoundedCornerShape(12.dp)
-                )
-                .padding(32.dp),
-            contentAlignment = Alignment.Center
+    // Camera Capture Card (hidden on desktop)
+    if (ca.uwaterloo.hasCamera) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            colors = CardDefaults.cardColors(containerColor = AppColors.Blue100)
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(
-                    modifier = Modifier
-                        .size(96.dp)
-                        .clip(CircleShape)
-                        .background(AppColors.Blue600),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.CameraAlt,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(48.dp)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .border(
+                        width = 2.dp,
+                        color = AppColors.Blue600.copy(alpha = 0.5f),
+                        shape = RoundedCornerShape(12.dp)
                     )
-                }
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(
-                    text = "Take a Photo",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Medium
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = "Capture your receipt with your camera",
-                    fontSize = 14.sp,
-                    color = AppColors.Gray600
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-                Button(
-                    onClick = onCameraClick,
-                    shape = RoundedCornerShape(8.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = AppColors.Blue600)
-                ) {
-                    Text("Open Camera")
+                    .padding(32.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(
+                        modifier = Modifier
+                            .size(96.dp)
+                            .clip(CircleShape)
+                            .background(AppColors.Blue600),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.CameraAlt,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(48.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        text = "Take a Photo",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "Capture your receipt with your camera",
+                        fontSize = 14.sp,
+                        color = AppColors.Gray600
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Button(
+                        onClick = onCameraClick,
+                        shape = RoundedCornerShape(8.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = AppColors.Blue600)
+                    ) {
+                        Text("Open Camera")
+                    }
                 }
             }
         }
-    }
 
-    // OR Divider
-    Box(
-        modifier = Modifier.fillMaxWidth(),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = "OR",
-            fontSize = 14.sp,
-            color = AppColors.Gray500
-        )
+        // OR Divider
+        Box(
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "OR",
+                fontSize = 14.sp,
+                color = AppColors.Gray500
+            )
+        }
     }
 
     // File Upload Card

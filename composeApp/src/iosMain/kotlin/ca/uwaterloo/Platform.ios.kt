@@ -85,3 +85,5 @@ actual fun shareFile(filePath: String) {
     val activityController = UIActivityViewController(listOf(url), null)
     UIApplication.sharedApplication.keyWindow?.rootViewController?.presentViewController(activityController, true, null)
 }
+
+actual val hasCamera: Boolean = true

@@ -88,6 +88,8 @@ actual fun shareFile(filePath: String) {
     // On Desktop, files are saved to ~/Downloads — no share sheet needed
 }
 
+actual val hasCamera: Boolean = false
+
 actual fun getSafeDownloadFolder(): String {
     val home = System.getProperty("user.home")
     val downloads = File(home, "Downloads")

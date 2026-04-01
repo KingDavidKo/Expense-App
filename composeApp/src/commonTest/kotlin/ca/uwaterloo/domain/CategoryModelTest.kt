@@ -49,7 +49,8 @@ class CategoryModelTest {
         model.loadBudget()
 
         val names = model.getBudgetCategories()
-        assertEquals(4, names.size)
+        assertEquals(5, names.size)
+        assertTrue(names.first() == "None")
         assertTrue(names.contains("Business Expenses"))
         assertTrue(names.contains("Personal Spending"))
     }

@@ -7,7 +7,7 @@ import kotlinx.serialization.SerialName
 data class Budget(
     val id: String,
     val name: String,
-    val limit: Double,
+    @SerialName("limit_amount") val limit: Double,
     val spent: Double,
     val period: String,
     @SerialName("category_id") val categoryId: String

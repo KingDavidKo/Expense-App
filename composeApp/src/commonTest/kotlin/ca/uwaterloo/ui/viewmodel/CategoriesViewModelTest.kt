@@ -9,7 +9,7 @@ import kotlin.test.assertTrue
 class CategoriesViewModelTest {
     @Test
     fun initialStateHasCategories() {
-        val viewModel = CategoriesViewModel(Model(scope = CoroutineScope(Dispatchers.Unconfined)))
+        val viewModel = CategoriesViewModel(ca.uwaterloo.createTestModel())
         assertTrue(viewModel.uiState.value.categories.isNotEmpty())
     }
 }

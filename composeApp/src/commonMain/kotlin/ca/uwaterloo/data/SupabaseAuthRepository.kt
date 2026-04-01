@@ -42,4 +42,12 @@ class SupabaseAuthRepository : AuthRepository {
             false
         }
     }
+
+    override fun isLoggedIn(): Boolean {
+        return SupabaseClient.client.auth.currentSessionOrNull() != null
+    }
+
+    override fun getCurrentUserId(): String? {
+        return SupabaseClient.client.auth.currentUserOrNull()?.id
+    }
 }

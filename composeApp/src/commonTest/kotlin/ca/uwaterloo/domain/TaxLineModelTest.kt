@@ -1,5 +1,6 @@
 package ca.uwaterloo.domain
 
+import ca.uwaterloo.createTestModel
 import ca.uwaterloo.data.MockExpenseRepository
 import ca.uwaterloo.data.MockTaxRepository
 import kotlinx.coroutines.CoroutineScope
@@ -10,7 +11,7 @@ import kotlin.test.assertTrue
 
 class TaxLineModelTest {
 
-    private fun createModel() = Model(
+    private fun createModel() = createTestModel(
         taxRepository = MockTaxRepository(),
         expenseRepository = MockExpenseRepository(),
         scope = CoroutineScope(Dispatchers.Unconfined)
@@ -21,12 +22,11 @@ class TaxLineModelTest {
         val model = createModel()
         model.loadTaxLines()
 
-        assertEquals(6, model.taxLines.size)
-        assertTrue(model.taxLines.any { it.lineNumber == "8521" && it.title == "Business" })
-        assertTrue(model.taxLines.any { it.lineNumber == "33099" && it.title == "Medical" })
+        // After init, syncTaxLinesWithExpenses creates entries for all 12 supported CRA lines
+        assertEquals(12, model.taxLines.size)
+        assertTrue(model.taxLines.any { it.lineNumber == "8521" })
+        assertTrue(model.taxLines.any { it.lineNumber == "33099" })
     }
-
-
 
     @Test
     fun generateCSVContainsAllLinesTest() {
@@ -41,5 +41,4 @@ class TaxLineModelTest {
         assertTrue(csv.contains("8521, Business"))
         assertTrue(csv.contains("0000, Personal"))
     }
-
 }

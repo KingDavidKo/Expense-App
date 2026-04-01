@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CardGiftcard
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.material3.*
@@ -35,6 +36,7 @@ import ca.uwaterloo.utils.formatCurrency
 
 @Composable
 fun CategoriesScreen(
+    onNavigateToAiTaxAdvisor: () -> Unit = {},
     viewModel: CategoriesViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -120,6 +122,8 @@ fun CategoriesScreen(
         item {
             Spacer(modifier = Modifier.height(12.dp))
             TaxTipsCard()
+            Spacer(modifier = Modifier.height(12.dp))
+            AITaxAdvisorCard(onClick = onNavigateToAiTaxAdvisor)
             Spacer(modifier = Modifier.height(16.dp))
         }
     }
@@ -280,4 +284,53 @@ private fun TipRow(text: String) {
         fontSize = 13.sp,
         color = AppColors.Gray700
     )
+}
+
+@Composable
+private fun AITaxAdvisorCard(onClick: () -> Unit) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        border = BorderStroke(1.dp, AppColors.BorderLight)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.Psychology,
+                    contentDescription = null,
+                    tint = AppColors.Blue600
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Column {
+                    Text(
+                        text = "AI tax advisor",
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 15.sp,
+                        color = AppColors.Gray700
+                    )
+                    Text(
+                        text = "Ask tax guidance using your exported period data",
+                        fontSize = 12.sp,
+                        color = AppColors.Gray500
+                    )
+                }
+            }
+
+            Icon(
+                imageVector = Icons.Default.ChevronRight,
+                contentDescription = null,
+                tint = AppColors.Gray400
+            )
+        }
+    }
 }

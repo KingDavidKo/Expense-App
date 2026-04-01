@@ -1,13 +1,12 @@
 package ca.uwaterloo.domain
 
 import androidx.compose.runtime.mutableStateListOf
-import ca.uwaterloo.data.MockCategoryRepository
-import ca.uwaterloo.data.MockExpenseRepository
-import ca.uwaterloo.data.SupabaseExpenseRepository
 import ca.uwaterloo.data.MockReceiptRepository
 import ca.uwaterloo.data.MockReceiptScanningService
-import ca.uwaterloo.data.MockTaxRepository
-import ca.uwaterloo.data.MockBudgetRepository
+import ca.uwaterloo.data.SupabaseBudgetRepository
+import ca.uwaterloo.data.SupabaseCategoryRepository
+import ca.uwaterloo.data.SupabaseExpenseRepository
+import ca.uwaterloo.data.SupabaseTaxRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -23,11 +22,11 @@ import okio.SYSTEM
 
 
 class Model(
-    private val taxRepository: TaxRepository = MockTaxRepository(),
-    private val budgetRepository: BudgetRepository = MockBudgetRepository(),
+    private val taxRepository: TaxRepository = SupabaseTaxRepository(),
+    private val budgetRepository: BudgetRepository = SupabaseBudgetRepository(),
     private val expenseRepository: ExpenseRepository = SupabaseExpenseRepository(),
     private val receiptRepository: ReceiptRepository = MockReceiptRepository(),
-    private val categoryRepository: CategoryRepository = MockCategoryRepository(),
+    private val categoryRepository: CategoryRepository = SupabaseCategoryRepository(),
     private val authRepository: AuthRepository = SupabaseAuthRepository(),
     private val receiptScanningService: ReceiptScanningService = MockReceiptScanningService(),
     private val scope: CoroutineScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
@@ -84,10 +83,16 @@ class Model(
 
     fun loadTaxLines() {
         scope.launch {
-            val data = taxRepository.getTaxLines()
-            _taxLines.clear()
-            _taxLines.addAll(data)
-            notifyObservers()
+            try {
+                if (SupabaseClient.client.auth.currentSessionOrNull() != null) {
+                    val data = taxRepository.getTaxLines()
+                    _taxLines.clear()
+                    _taxLines.addAll(data)
+                    notifyObservers()
+                }
+            } catch (e: Exception) {
+                println("Load TaxLines Error: ${e.message}")
+            }
         }
     }
 
@@ -225,19 +230,31 @@ class Model(
 
     fun loadCategories() {
         scope.launch {
-            val data = categoryRepository.getCategories()
-            _categories.clear()
-            _categories.addAll(data)
-            notifyObservers()
+            try {
+                if (SupabaseClient.client.auth.currentSessionOrNull() != null) {
+                    val data = categoryRepository.getCategories()
+                    _categories.clear()
+                    _categories.addAll(data)
+                    notifyObservers()
+                }
+            } catch (e: Exception) {
+                println("Load Categories Error: ${e.message}")
+            }
         }
     }
 
     fun loadBudget() {
         scope.launch {
-            val data = budgetRepository.getBudgets()
-            _budgets.clear()
-            _budgets.addAll(data)
-            notifyObservers()
+            try {
+                if (SupabaseClient.client.auth.currentSessionOrNull() != null) {
+                    val data = budgetRepository.getBudgets()
+                    _budgets.clear()
+                    _budgets.addAll(data)
+                    notifyObservers()
+                }
+            } catch (e: Exception) {
+                println("Load Budgets Error: ${e.message}")
+            }
         }
     }
 

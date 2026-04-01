@@ -3,6 +3,7 @@ package ca.uwaterloo.domain
 import androidx.compose.runtime.mutableStateListOf
 import ca.uwaterloo.data.MockCategoryRepository
 import ca.uwaterloo.data.MockExpenseRepository
+import ca.uwaterloo.data.SupabaseExpenseRepository
 import ca.uwaterloo.data.MockReceiptRepository
 import ca.uwaterloo.data.MockReceiptScanningService
 import ca.uwaterloo.data.MockTaxRepository
@@ -14,6 +15,8 @@ import kotlinx.coroutines.launch
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 import ca.uwaterloo.data.SupabaseAuthRepository
+import ca.uwaterloo.data.SupabaseClient
+import io.github.jan.supabase.auth.auth
 import okio.FileSystem
 import okio.Path.Companion.toPath
 import okio.SYSTEM
@@ -22,7 +25,7 @@ import okio.SYSTEM
 class Model(
     private val taxRepository: TaxRepository = MockTaxRepository(),
     private val budgetRepository: BudgetRepository = MockBudgetRepository(),
-    private val expenseRepository: ExpenseRepository = MockExpenseRepository(),
+    private val expenseRepository: ExpenseRepository = SupabaseExpenseRepository(),
     private val receiptRepository: ReceiptRepository = MockReceiptRepository(),
     private val categoryRepository: CategoryRepository = MockCategoryRepository(),
     private val authRepository: AuthRepository = SupabaseAuthRepository(),
@@ -68,7 +71,7 @@ class Model(
         loadBudget()
         loadTaxLines()
 
-        seedDatabase()
+//        seedDatabase()
     }
 
     fun addObserver(observer: () -> Unit) {
@@ -142,12 +145,26 @@ class Model(
 
     fun loadExpenses() {
         scope.launch {
-            val data = expenseRepository.getExpenses()
-            _expenses.clear()
-            _expenses.addAll(data)
-            syncTaxLinesWithExpenses(data)
-            notifyObservers()
+            try {
+                // Only fetch if we have a session
+                if (SupabaseClient.client.auth.currentSessionOrNull() != null) {
+                    val data = expenseRepository.getExpenses()
+                    _expenses.clear()
+                    _expenses.addAll(data)
+                    syncTaxLinesWithExpenses(data)
+                    notifyObservers()
+                }
+            } catch (e: Exception) {
+                println("Load Expenses Error: ${e.message}")
+            }
         }
+    }
+
+    fun refreshAllData() {
+        loadExpenses()
+        loadCategories()
+        loadBudget()
+        loadTaxLines()
     }
 
     fun getTotalExpenses(): Double {

@@ -13,7 +13,7 @@ data class CreateBudgetUiState(
     val name: String = "",
     val limit: String = "",
     val selectedPeriod: BudgetPeriodOption? = null,
-    val selectedCategories: List<BudgetCategoryOption> = emptyList(),
+    val selectedCategory: BudgetCategoryOption? = null,
     val availableCategories: List<BudgetCategoryOption> = emptyList(),
     val availablePeriods: List<BudgetPeriodOption> = emptyList(),
     val isSaving: Boolean = false,
@@ -60,14 +60,8 @@ class CreateBudgetViewModel(private val model:Model) : ViewModel() {
         validateForm()
     }
 
-    fun toggleCategory(category: BudgetCategoryOption) {
-        val current = _uiState.value.selectedCategories
-        val updated = if (current.any { it.id == category.id }) {
-            current.filterNot { it.id == category.id }
-        } else {
-            current + category
-        }
-        _uiState.value = _uiState.value.copy(selectedCategories = updated)
+    fun selectCategory(category: BudgetCategoryOption) {
+        _uiState.value = _uiState.value.copy(selectedCategory = category)
         validateForm()
     }
 
@@ -87,7 +81,7 @@ class CreateBudgetViewModel(private val model:Model) : ViewModel() {
                 state.limit.toDoubleOrNull() != null &&
                 state.limit.toDoubleOrNull()!! > 0 &&
                 state.selectedPeriod != null &&
-                state.selectedCategories.isNotEmpty()
+                state.selectedCategory != null
 
         _uiState.value = _uiState.value.copy(isFormValid = isValid)
     }
@@ -103,7 +97,7 @@ class CreateBudgetViewModel(private val model:Model) : ViewModel() {
             name = state.name,
             limit = state.limit.toDoubleOrNull() ?: 0.0,
             period = state.selectedPeriod?.label ?: "Monthly",
-            categoryId = state.selectedCategories.joinToString(",") { it.id }
+            categoryId = state.selectedCategory?.id ?: "general"
         )
         // for now, we just simulate success
         resetState()

@@ -118,7 +118,7 @@ fun CreateBudgetScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = "Select Categories",
+                        text = "Select Category",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Medium
                     )
@@ -126,8 +126,8 @@ fun CreateBudgetScreen(
                     uiState.availableCategories.forEach { category ->
                         CategoryItem(
                             category = category,
-                            isSelected = uiState.selectedCategories.any { it.id == category.id },
-                            onClick = { viewModel.toggleCategory(category) }
+                            isSelected = uiState.selectedCategory?.id == category.id,
+                            onClick = { viewModel.selectCategory(category) }
                         )
                     }
                 }

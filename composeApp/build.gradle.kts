@@ -33,6 +33,7 @@ kotlin {
             iosTarget.binaries.framework {
                 baseName = "ComposeApp"
                 isStatic = true
+                export("org.jetbrains.kotlinx:kotlinx-datetime:0.7.1")
             }
         } else {
             iosTarget.binaries.all {
@@ -66,9 +67,12 @@ kotlin {
             implementation(libs.androidx.sqlite.bundled)
 
             // Supabase Dependencies
-            implementation(project.dependencies.platform("io.github.jan-tennert.supabase:bom:3.0.0"))
+            implementation(project.dependencies.platform("io.github.jan-tennert.supabase:bom:3.3.0"))
             implementation("io.github.jan-tennert.supabase:auth-kt")
             implementation("io.github.jan-tennert.supabase:postgrest-kt")
+
+            // Required by Supabase for datetime serialization on all platforms
+            api("org.jetbrains.kotlinx:kotlinx-datetime:0.7.1")
 
             // Ktor HTTP Client
             implementation(libs.ktor.client.core)

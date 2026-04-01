@@ -16,6 +16,8 @@ import kotlin.uuid.Uuid
 import ca.uwaterloo.data.SupabaseAuthRepository
 import ca.uwaterloo.data.SupabaseClient
 import io.github.jan.supabase.auth.auth
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.withContext
 import okio.FileSystem
 import okio.Path.Companion.toPath
 import okio.SYSTEM
@@ -521,28 +523,43 @@ class Model(
 
 
     fun seedDatabase() {
-        scope.launch {
-            // 1. Seed Categories (The 4 fixed buckets)
-            val currentCategories = categoryRepository.getCategories()
-            if (currentCategories.isEmpty()) {
-                val initialCategories = listOf(
-                    Category("business", "Business Expense", "Business", true, "Claim 100%"),
-                    Category("personal", "Personal", "Personal", false, null),
-                    Category("medical", "Medical", "Medical", true, "Deductible over 3%"),
-                    Category("charitable", "Charitable Donation", "Charitable", true, "Credits apply")
-                )
-                categoryRepository.saveCategories(initialCategories)
-                loadCategories()
-            }
+        scope.launch(Dispatchers.IO) {
+            try {
+                val userId = SupabaseClient.client.auth.currentUserOrNull()?.id
+                if (userId == null) {
+                    println("DEBUG: Seed skipped - No authenticated user found.")
+                    return@launch
+                }
 
-            // 2. Seed Tax Lines (The 12+ CRA categories)
-            val currentTaxLines = taxRepository.getTaxLines()
-            if (currentTaxLines.isEmpty()) {
-                taxRepository.saveTaxLines(supportedCraTaxLines)
-                loadTaxLines()
-            }
+                val currentCategories = categoryRepository.getCategories()
+                if (currentCategories.isEmpty()) {
+                    val initialCategories = listOf(
+                        Category("business", "Business Expense", "Business", true, "Claim 100%"),
+                        Category("personal", "Personal", "Personal", false, null),
+                        Category("medical", "Medical", "Medical", true, "Deductible over 3%"),
+                        Category("charitable", "Charitable Donation", "Charitable", true, "Credits apply")
+                    )
+                    categoryRepository.saveCategories(initialCategories)
+                }
 
-            notifyObservers()
+                val currentTaxLines = taxRepository.getTaxLines()
+                if (currentTaxLines.isEmpty()) {
+                    println("DEBUG: Tax lines empty. User: $userId")
+
+                    val personalizedTaxes = supportedCraTaxLines.map { it.copy(userId = userId) }
+                    taxRepository.saveTaxLines(personalizedTaxes)
+                }
+
+                withContext(Dispatchers.Main) {
+                    loadCategories()
+                    loadTaxLines()
+                    notifyObservers()
+                    println("DEBUG: Database seeding and UI refresh complete.")
+                }
+
+            } catch (e: Exception) {
+                println("DEBUG ERROR: seedDatabase failed: ${e.message}")
+            }
         }
     }
 }

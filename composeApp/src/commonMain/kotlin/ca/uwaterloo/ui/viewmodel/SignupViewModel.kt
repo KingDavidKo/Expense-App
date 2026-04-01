@@ -15,7 +15,8 @@ data class SignupUiState(
     val confirmPassword: String = "",
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
-    val successMessage: String? = null
+    val successMessage: String? = null,
+    val accountCreated: Boolean = false
 )
 
 class SignupViewModel(
@@ -77,9 +78,9 @@ class SignupViewModel(
                 if (success) {
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
-                        successMessage = "Account created successfully"
+                        successMessage = "Account created successfully! Please sign in.",
+                        accountCreated = true
                     )
-                    onSuccess()
                 } else {
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,

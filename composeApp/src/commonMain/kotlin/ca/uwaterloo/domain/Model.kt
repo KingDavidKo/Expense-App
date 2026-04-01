@@ -400,7 +400,7 @@ class Model(
 
     fun getBudgetCategories(): List<String> {
         val budgetNames = _budgets.map { it.name }
-        return if (budgetNames.isNotEmpty()) budgetNames else listOf("Not assigned a budget")
+        return listOf("None") + budgetNames
     }
 
     fun getCraTaxLinesForScanning(): List<TaxLine> {
@@ -479,10 +479,10 @@ class Model(
         val budgets = getBudgetCategories()
         val value = raw.trim()
 
-        if (value.isBlank()) return budgets.first()
+        if (value.isBlank() || value.equals("None", ignoreCase = true)) return ""
 
         return budgets.firstOrNull { it.equals(value, ignoreCase = true) }
-            ?: budgets.first()
+            ?: ""
     }
 
     private fun normalizeCraTaxLineNumber(raw: String): String {

@@ -205,7 +205,7 @@ private fun ViewModeContent(expense: Expense) {
             if (expense.budgetCategory.isNotBlank()) {
                 DetailRow(label = "Budget Category", value = expense.budgetCategory)
             }
-            DetailRow(label = "Description", value = expense.description)
+            DetailRow(label = "Comment", value = expense.description)
         }
     }
 
@@ -295,9 +295,9 @@ private fun EditModeContent(
                 )
             }
 
-            // Description
+            // Comment
             EditField(
-                label = "Description",
+                label = "Comment",
                 value = expense.description,
                 onValueChange = { onExpenseChange(expense.copy(description = it)) }
             )

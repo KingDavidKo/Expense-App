@@ -1,12 +1,12 @@
 package ca.uwaterloo.domain
 
 import androidx.compose.runtime.mutableStateListOf
-import ca.uwaterloo.data.MockCategoryRepository
-import ca.uwaterloo.data.MockExpenseRepository
 import ca.uwaterloo.data.MockReceiptRepository
 import ca.uwaterloo.data.MockReceiptScanningService
-import ca.uwaterloo.data.MockTaxRepository
-import ca.uwaterloo.data.MockBudgetRepository
+import ca.uwaterloo.data.SupabaseBudgetRepository
+import ca.uwaterloo.data.SupabaseCategoryRepository
+import ca.uwaterloo.data.SupabaseExpenseRepository
+import ca.uwaterloo.data.SupabaseTaxRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -14,17 +14,19 @@ import kotlinx.coroutines.launch
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 import ca.uwaterloo.data.SupabaseAuthRepository
+import ca.uwaterloo.data.SupabaseClient
+import io.github.jan.supabase.auth.auth
 import okio.FileSystem
 import okio.Path.Companion.toPath
 import okio.SYSTEM
 
 
 class Model(
-    private val taxRepository: TaxRepository = MockTaxRepository(),
-    private val budgetRepository: BudgetRepository = MockBudgetRepository(),
-    private val expenseRepository: ExpenseRepository = MockExpenseRepository(),
+    private val taxRepository: TaxRepository = SupabaseTaxRepository(),
+    private val budgetRepository: BudgetRepository = SupabaseBudgetRepository(),
+    private val expenseRepository: ExpenseRepository = SupabaseExpenseRepository(),
     private val receiptRepository: ReceiptRepository = MockReceiptRepository(),
-    private val categoryRepository: CategoryRepository = MockCategoryRepository(),
+    private val categoryRepository: CategoryRepository = SupabaseCategoryRepository(),
     private val authRepository: AuthRepository = SupabaseAuthRepository(),
     private val receiptScanningService: ReceiptScanningService = MockReceiptScanningService(),
     private val scope: CoroutineScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
@@ -68,7 +70,7 @@ class Model(
         loadBudget()
         loadTaxLines()
 
-        seedDatabase()
+//        seedDatabase()
     }
 
     fun addObserver(observer: () -> Unit) {
@@ -81,10 +83,16 @@ class Model(
 
     fun loadTaxLines() {
         scope.launch {
-            val data = taxRepository.getTaxLines()
-            _taxLines.clear()
-            _taxLines.addAll(data)
-            notifyObservers()
+            try {
+                if (SupabaseClient.client.auth.currentSessionOrNull() != null) {
+                    val data = taxRepository.getTaxLines()
+                    _taxLines.clear()
+                    _taxLines.addAll(data)
+                    notifyObservers()
+                }
+            } catch (e: Exception) {
+                println("Load TaxLines Error: ${e.message}")
+            }
         }
     }
 
@@ -142,12 +150,26 @@ class Model(
 
     fun loadExpenses() {
         scope.launch {
-            val data = expenseRepository.getExpenses()
-            _expenses.clear()
-            _expenses.addAll(data)
-            syncTaxLinesWithExpenses(data)
-            notifyObservers()
+            try {
+                // Only fetch if we have a session
+                if (SupabaseClient.client.auth.currentSessionOrNull() != null) {
+                    val data = expenseRepository.getExpenses()
+                    _expenses.clear()
+                    _expenses.addAll(data)
+                    syncTaxLinesWithExpenses(data)
+                    notifyObservers()
+                }
+            } catch (e: Exception) {
+                println("Load Expenses Error: ${e.message}")
+            }
         }
+    }
+
+    fun refreshAllData() {
+        loadExpenses()
+        loadCategories()
+        loadBudget()
+        loadTaxLines()
     }
 
     fun getTotalExpenses(): Double {
@@ -208,19 +230,31 @@ class Model(
 
     fun loadCategories() {
         scope.launch {
-            val data = categoryRepository.getCategories()
-            _categories.clear()
-            _categories.addAll(data)
-            notifyObservers()
+            try {
+                if (SupabaseClient.client.auth.currentSessionOrNull() != null) {
+                    val data = categoryRepository.getCategories()
+                    _categories.clear()
+                    _categories.addAll(data)
+                    notifyObservers()
+                }
+            } catch (e: Exception) {
+                println("Load Categories Error: ${e.message}")
+            }
         }
     }
 
     fun loadBudget() {
         scope.launch {
-            val data = budgetRepository.getBudgets()
-            _budgets.clear()
-            _budgets.addAll(data)
-            notifyObservers()
+            try {
+                if (SupabaseClient.client.auth.currentSessionOrNull() != null) {
+                    val data = budgetRepository.getBudgets()
+                    _budgets.clear()
+                    _budgets.addAll(data)
+                    notifyObservers()
+                }
+            } catch (e: Exception) {
+                println("Load Budgets Error: ${e.message}")
+            }
         }
     }
 
@@ -304,27 +338,54 @@ class Model(
     @OptIn(ExperimentalUuidApi::class)
     fun addExpense(receipt: ScannedReceipt) {
         scope.launch {
-            val normalizedTaxCategory = normalizeTaxCategory(receipt.taxCategory)
-            val normalizedBudgetCategory = normalizeBudgetCategory(receipt.budgetCategory)
-            val normalizedCraLine = normalizeCraTaxLineNumber(receipt.craTaxLineNumber)
-            val newExpense = Expense(
-                id = Uuid.random().toString(),
-                date = receipt.date,
-                merchant = receipt.merchant,
-                amount = receipt.amount,
-                taxCategory = normalizedTaxCategory,
-                craTaxLineNumber = normalizedCraLine,
-                budgetCategory = normalizedBudgetCategory,
-                description = receipt.items.joinToString(", ") { it.name },
-                receiptImagePath = receipt.imagePath
-            )
-            expenseRepository.saveExpense(newExpense)
-            val data = expenseRepository.getExpenses()
-            _expenses.clear()
-            _expenses.addAll(data)
-            syncTaxLinesWithExpenses(data)
-            notifyObservers()
+            try {
+                val expenseId = Uuid.random().toString()
+                var remoteImageUrl: String? = null
+
+                // Handle image upload
+                receipt.imagePath?.let { localPathString ->
+                    try {
+                        val path = localPathString.toPath()
+                        if (FileSystem.SYSTEM.exists(path)) {
+                            val imageBytes = FileSystem.SYSTEM.read(path) { readByteArray() }
+                            val repo = expenseRepository as? SupabaseExpenseRepository
+                            remoteImageUrl = repo?.uploadReceiptImage(expenseId, imageBytes)
+                        }
+                    } catch (imageError: Exception) {
+                        println("Image upload failed: ${imageError.message}")
+                    }
+                }
+
+                val newExpense = Expense(
+                    id = expenseId,
+                    date = receipt.date,
+                    merchant = receipt.merchant,
+                    amount = receipt.amount,
+                    taxCategory = normalizeTaxCategory(receipt.taxCategory),
+                    craTaxLineNumber = normalizeCraTaxLineNumber(receipt.craTaxLineNumber),
+                    budgetCategory = normalizeBudgetCategory(receipt.budgetCategory),
+                    description = receipt.items.joinToString(", ") { it.name },
+                    receiptImagePath = remoteImageUrl
+                )
+
+                expenseRepository.saveExpense(newExpense)
+
+                val data = expenseRepository.getExpenses()
+                _expenses.clear()
+                _expenses.addAll(data)
+                notifyObservers()
+
+                syncTaxLinesWithExpenses(data)
+
+            } catch (e: Exception) {
+                println("Upload/Save Failed: ${e.message}")
+            }
         }
+    }
+
+    suspend fun uploadImage(imageId: String, bytes: ByteArray): String? {
+        val repo = expenseRepository as? SupabaseExpenseRepository
+        return repo?.uploadReceiptImage(imageId, bytes)
     }
 
     fun getTaxCategories(): List<String> {
@@ -354,6 +415,9 @@ class Model(
         val definitions = getCraTaxLinesForScanning().associateBy { it.lineNumber }
         val aggregates = mutableMapOf<String, Pair<Double, Int>>()
 
+        // Get the current user ID from Supabase
+        val currentUserId = SupabaseClient.client.auth.currentUserOrNull()?.id
+
         for (expense in expenses) {
             val lineNumber = if (expense.craTaxLineNumber.isNotBlank()
                 && definitions.containsKey(expense.craTaxLineNumber)
@@ -368,12 +432,23 @@ class Model(
 
         val updatedLines = definitions.values.map { line ->
             val aggregate = aggregates[line.lineNumber] ?: (0.0 to 0)
-            line.copy(amount = aggregate.first, receiptCount = aggregate.second)
+            TaxLine(
+                lineNumber = line.lineNumber,
+                title = line.title,
+                amount = aggregate.first,
+                receiptCount = aggregate.second,
+                userId = currentUserId
+            )
         }.sortedBy { it.lineNumber }
 
-        taxRepository.saveTaxLines(updatedLines)
         _taxLines.clear()
         _taxLines.addAll(updatedLines)
+
+        try {
+            taxRepository.saveTaxLines(updatedLines)
+        } catch (e: Exception) {
+            println("Tax Sync Error: ${e.message}")
+        }
     }
 
     private fun normalizeTaxCategory(raw: String): String {
@@ -411,14 +486,27 @@ class Model(
     }
 
     private fun normalizeCraTaxLineNumber(raw: String): String {
-        val value = raw.trim()
-        val allowed = supportedCraTaxLines.map { it.lineNumber }
-        return if (value.isNotBlank() && value in allowed) value else "0000"
+        val value = raw.trim().lowercase()
+
+        // If we already have a valid numeric CRA code, keep it
+        if (value.matches(Regex("\\d+"))) return value
+
+        // Map category names to actual CRA Line Numbers
+        return when (value) {
+            "medical", "health" -> "33099"  // Official CRA code for Medical
+            "business"          -> "8521"   // Example Business code
+            "charitable"        -> "34900"  // Official CRA code for Donations
+            else -> "0000"                  // Fallback to Personal
+        }
     }
 
     // Supabase login
     suspend fun login(email: String, password: String): Boolean {
-        return authRepository.login(email, password)
+        val success = authRepository.login(email, password)
+        if (success) {
+            seedDatabase()
+        }
+        return success
     }
 
     // Supabase signup
@@ -434,6 +522,7 @@ class Model(
 
     fun seedDatabase() {
         scope.launch {
+            // 1. Seed Categories (The 4 fixed buckets)
             val currentCategories = categoryRepository.getCategories()
             if (currentCategories.isEmpty()) {
                 val initialCategories = listOf(
@@ -446,45 +535,13 @@ class Model(
                 loadCategories()
             }
 
-            val currentExpenses = expenseRepository.getExpenses()
-            if (currentExpenses.isEmpty()) {
-                val initialExpenses = listOf(
-                    Expense("1", "2026-01-24", "Tim Hortons", 12.50, "personal", "0000", "Dining Out", "Coffee & Donuts"),
-                    Expense("2", "2026-01-23", "Staples", 89.99, "business", "9270", "Business Expenses", "Office Supplies"),
-                    Expense("3", "2026-01-22", "Shell", 65.00, "business", "8521", "Fuel & Transport", "Fuel"),
-                    Expense("4", "2026-01-21", "Steam", 123.45, "personal", "0000", "Entertainment", "Game"),
-                    Expense("5", "2026-01-20", "Amazon.ca", 45.99, "business", "9270", "Business Expenses", "Tech Equipment")
-                )
-                initialExpenses.forEach { expenseRepository.saveExpense(it) }
-                loadExpenses()
-            }
-
-            val currentBudgets = budgetRepository.getBudgets()
-            if (currentBudgets.isEmpty()) {
-                val initialBudgets = listOf(
-                    Budget("business", "Business Expenses", 500.0, 0.0, "Monthly", "business"),
-                    Budget("personal", "Personal Spending", 300.0, 0.0, "Monthly", "personal"),
-                    Budget("dining", "Dining Out", 150.0, 0.0, "Monthly", "dining"),
-                    Budget("fuel", "Fuel & Transport", 200.0, 0.0, "Monthly", "fuel")
-                )
-
-                initialBudgets.forEach {
-                    budgetRepository.saveBudget(it)
-                }
-                loadBudget()
-            }
-
+            // 2. Seed Tax Lines (The 12+ CRA categories)
             val currentTaxLines = taxRepository.getTaxLines()
             if (currentTaxLines.isEmpty()) {
-                val initialLines = supportedCraTaxLines
-                taxRepository.saveTaxLines(initialLines)
+                taxRepository.saveTaxLines(supportedCraTaxLines)
                 loadTaxLines()
             }
 
-            val expenseData = expenseRepository.getExpenses()
-            _expenses.clear()
-            _expenses.addAll(expenseData)
-            syncTaxLinesWithExpenses(expenseData)
             notifyObservers()
         }
     }

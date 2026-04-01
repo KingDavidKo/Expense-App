@@ -19,7 +19,7 @@ class EntityMappingTest {
 
     @Test
     fun testExpenseMapping() {
-        val entity = ExpenseEntity("1", "1", "2024", "Store", 25.0, "misc", "desc", null)
+        val entity = ExpenseEntity("1", "1", "2024", "Store",  "misc", 25.0, "personal", "desc")
         assertEquals(entity, entity.toDomain().toEntity())
     }
 

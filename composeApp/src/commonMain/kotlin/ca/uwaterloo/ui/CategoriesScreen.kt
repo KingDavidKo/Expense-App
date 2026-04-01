@@ -266,7 +266,7 @@ private fun TaxTipsCard() {
             Spacer(modifier = Modifier.height(10.dp))
 
             TipRow("Keep all business expense receipts for 7 years")
-            TipRow("Medical expenses over 3% of income are deductible")
+            TipRow("Keep medical receipts organized, work related ones are deductible")
             TipRow("Charitable donations get tax credits")
             TipRow("Home office expenses may be deductible")
         }

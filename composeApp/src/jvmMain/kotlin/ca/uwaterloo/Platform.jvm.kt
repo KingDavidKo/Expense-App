@@ -84,6 +84,10 @@ actual fun showToast(message: String) {
 }
 actual fun getPlatform(): Platform = JVMPlatform()
 
+actual fun shareFile(filePath: String) {
+    // On Desktop, files are saved to ~/Downloads — no share sheet needed
+}
+
 actual fun getSafeDownloadFolder(): String {
     val home = System.getProperty("user.home")
     val downloads = File(home, "Downloads")

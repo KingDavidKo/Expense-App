@@ -79,3 +79,9 @@ actual fun getPDFGenerator(): PDFGenerator = IosPDFGenerator()
 actual fun getSafeDownloadFolder(): String {
     return NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, true).first() as String
 }
+
+actual fun shareFile(filePath: String) {
+    val url = NSURL.fileURLWithPath(filePath)
+    val activityController = UIActivityViewController(listOf(url), null)
+    UIApplication.sharedApplication.keyWindow?.rootViewController?.presentViewController(activityController, true, null)
+}

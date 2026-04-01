@@ -88,3 +88,7 @@ actual fun showToast(message: String) {
     Toast.makeText(appContext, message, Toast.LENGTH_SHORT).show()
 }
 
+actual fun shareFile(filePath: String) {
+    // On Android, files are saved to public Downloads — no share sheet needed
+}
+

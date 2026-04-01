@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import ca.uwaterloo.getPDFGenerator
 import ca.uwaterloo.getSafeDownloadFolder
+import ca.uwaterloo.shareFile
 import ca.uwaterloo.showToast
 
 // UI State for Export Data
@@ -61,6 +62,7 @@ class ExportDataViewModel (
             val fullPath = "$folder/Tax_Export_${state.startDate}.csv"
             try {
                 model.generateCSV(fullPath, state.taxLines)
+                shareFile(fullPath)
                 showToast("CSV Saved to Downloads")
             } catch (e: Exception) {
                 e.printStackTrace()

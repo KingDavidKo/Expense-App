@@ -538,7 +538,7 @@ class Model(
                         Category("personal", "Personal", "Personal", false, null),
                         Category("medical", "Medical", "Medical", true, "Deductible over 3%"),
                         Category("charitable", "Charitable Donation", "Charitable", true, "Credits apply")
-                    )
+                    ).map { it.copy(userId = userId) }
                     categoryRepository.saveCategories(initialCategories)
                 }
 

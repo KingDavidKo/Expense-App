@@ -530,9 +530,9 @@ class Model(
                     println("DEBUG: Seed skipped - No authenticated user found.")
                     return@launch
                 }
-
-                val currentCategories = categoryRepository.getCategories()
-                if (currentCategories.isEmpty()) {
+                val userCategories = categoryRepository.getCategories().filter { it.userId == userId }
+//                val currentCategories = categoryRepository.getCategories()
+                if (userCategories.isEmpty() /*currentCategories.isEmpty()*/) {
                     val initialCategories = listOf(
                         Category("business", "Business Expense", "Business", true, "Claim 100%"),
                         Category("personal", "Personal", "Personal", false, null),

@@ -10,6 +10,7 @@ import ca.uwaterloo.getPDFGenerator
 import ca.uwaterloo.getSafeDownloadFolder
 import ca.uwaterloo.shareFile
 import ca.uwaterloo.showToast
+import ca.uwaterloo.utils.formatCurrency
 
 // UI State for Export Data
 data class ExportDataUiState(
@@ -41,7 +42,7 @@ class ExportDataViewModel (
 
         _uiState.value = _uiState.value.copy(
             taxLines = filteredLines,
-            totalDeductible = "$${totalSum}",
+            totalDeductible = "$${formatCurrency(totalSum)}",
             totalReceipts = totalReceipts
         )
     }

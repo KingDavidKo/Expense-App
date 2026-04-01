@@ -3,6 +3,7 @@ package ca.uwaterloo.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ca.uwaterloo.data.ImageStorage
+import ca.uwaterloo.data.SupabaseExpenseRepository
 import ca.uwaterloo.data.createImageStorage
 import ca.uwaterloo.domain.Expense
 import ca.uwaterloo.domain.Model
@@ -89,12 +90,23 @@ class ExpenseDetailViewModel(
     fun onImageCaptured(imageBytes: ByteArray) {
         if (imageBytes.isEmpty()) return
         viewModelScope.launch {
-            val imageId = Uuid.random().toString()
-            val path = imageStorage.saveReceiptImage(imageBytes, imageId)
-            val current = _uiState.value.editingExpense ?: return@launch
-            _uiState.value = _uiState.value.copy(
-                editingExpense = current.copy(receiptImagePath = path)
-            )
+            try {
+                val imageId = Uuid.random().toString()
+
+                // Save locally for immediate use
+                val localPath = imageStorage.saveReceiptImage(imageBytes, imageId)
+
+                // upload to Supabase
+                val remoteUrl = model.uploadImage(imageId, imageBytes)
+
+                val current = _uiState.value.editingExpense ?: _uiState.value.expense ?: return@launch
+
+                _uiState.value = _uiState.value.copy(
+                    editingExpense = current.copy(receiptImagePath = remoteUrl ?: localPath)
+                )
+            } catch (e: Exception) {
+                println("Preview Upload Failed: ${e.message}")
+            }
         }
     }
 }

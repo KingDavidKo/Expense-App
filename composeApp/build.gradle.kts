@@ -51,6 +51,8 @@ kotlin {
             implementation(libs.androidx.appcompat)
             // Specific Ktor engine for Android
             implementation(libs.ktor.client.android)
+            // Coil for async image loading (Android-only)
+            implementation("io.coil-kt:coil-compose:2.6.0")
         }
 
         commonMain.dependencies {
@@ -65,11 +67,13 @@ kotlin {
             implementation("org.jetbrains.compose.material:material-icons-extended:1.7.3")
             implementation(libs.androidx.room.runtime)
             implementation(libs.androidx.sqlite.bundled)
+            implementation("org.jetbrains.androidx.navigation:navigation-compose:2.8.0-alpha10")
 
             // Supabase Dependencies
             implementation(project.dependencies.platform("io.github.jan-tennert.supabase:bom:3.3.0"))
             implementation("io.github.jan-tennert.supabase:auth-kt")
             implementation("io.github.jan-tennert.supabase:postgrest-kt")
+            implementation("io.github.jan-tennert.supabase:storage-kt")
 
             // Required by Supabase for datetime serialization on all platforms
             api("org.jetbrains.kotlinx:kotlinx-datetime:0.7.1")

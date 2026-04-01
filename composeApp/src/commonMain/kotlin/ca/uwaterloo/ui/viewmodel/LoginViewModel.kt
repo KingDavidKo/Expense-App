@@ -45,6 +45,7 @@ class LoginViewModel(
                     password = _uiState.value.password
                 )
                 if (success) {
+                    model.refreshAllData()
                     _uiState.value = _uiState.value.copy(isLoading = false)
                     onSuccess()
                 } else {
@@ -75,6 +76,7 @@ class LoginViewModel(
                     password = _uiState.value.password
                 )
                 if (success) {
+                    model.refreshAllData()
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
                         successMessage = "Account created. You can now log in."

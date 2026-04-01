@@ -13,6 +13,7 @@ class RoomTaxRepository(private val taxDao: TaxLineDao) : TaxRepository {
     }
 
     override suspend fun saveTaxLines(lines: List<TaxLine>) {
+        taxDao.deleteAllTaxLines()
         taxDao.insertTaxLines(lines.map { it.toEntity() })
     }
 }

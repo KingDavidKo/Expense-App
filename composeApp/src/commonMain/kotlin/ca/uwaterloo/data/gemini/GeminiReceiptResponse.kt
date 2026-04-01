@@ -8,6 +8,7 @@ data class GeminiReceiptResponse(
     val amount: Double = 0.0,
     val date: String = "",
     val taxCategory: String = "",
+    val craTaxLineNumber: String = "",
     val budgetCategory: String = "",
     val creditCard: String = "",
     val items: List<GeminiReceiptItem> = emptyList()

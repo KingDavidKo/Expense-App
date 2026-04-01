@@ -18,12 +18,11 @@ class SupabaseTaxRepository : TaxRepository {
 
     override suspend fun saveTaxLines(lines: List<TaxLine>) {
         withContext(Dispatchers.Default) {
-            client.from("tax_lines").delete {
-                filter {
-                    neq("line_number", "")
-                }
+            try {
+                client.from("tax_lines").upsert(lines)
+            } catch (e: Exception) {
+                println("Tax Sync Error: ${e.message}")
             }
-            client.from("tax_lines").upsert(lines)
         }
     }
 }

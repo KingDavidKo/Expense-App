@@ -35,7 +35,8 @@ in your IDE's toolbar or build it directly from the terminal:
   ```shell
   .\gradlew.bat :composeApp:assembleDebug
   ```
-
+  You can also click the green button to the top right of your Intellij or Andriod Studio to rebuild and run
+  
 ### Build and Run Desktop (JVM) Application
 
 To build and run the development version of the desktop app, use the run configuration from the run widget

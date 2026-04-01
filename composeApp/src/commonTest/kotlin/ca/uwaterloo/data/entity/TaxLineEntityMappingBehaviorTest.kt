@@ -15,7 +15,6 @@ class TaxLineEntityMappingBehaviorTest {
         )
 
         val mappedBack = domain.toEntity().toDomain()
-
         assertEquals("9270", mappedBack.lineNumber)
         assertEquals("Office expenses", mappedBack.title)
         assertEquals(0.0, mappedBack.amount)

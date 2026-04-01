@@ -2,9 +2,15 @@ package ca.uwaterloo.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -375,6 +381,17 @@ fun BudgetCategoryCard(
     val percentage = (budget.spent / budget.limit) * 100
     val budgetStatus = getBudgetStatus(budget.spent, budget.limit)
     val remaining = budget.limit - budget.spent
+    val isExceeded = budgetStatus.status == "exceeded"
+
+    val alertAlpha by rememberInfiniteTransition(label = "budgetAlertTransition").animateFloat(
+        initialValue = 1f,
+        targetValue = 0.3f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 600),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "budgetAlertAlpha"
+    )
 
     Card(
         modifier = Modifier
@@ -417,6 +434,34 @@ fun BudgetCategoryCard(
                         contentDescription = null,
                         tint = AppColors.Green600,
                         modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+            if (isExceeded) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            color = AppColors.Red600.copy(alpha = 0.12f),
+                            shape = RoundedCornerShape(8.dp)
+                        )
+                        .padding(horizontal = 10.dp, vertical = 8.dp)
+                        .alpha(alertAlpha),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Warning,
+                        contentDescription = null,
+                        tint = AppColors.Red600,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "Alert: Budget limit exceeded",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = AppColors.Red600
                     )
                 }
             }

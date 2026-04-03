@@ -183,6 +183,19 @@ fun ExportDataScreen(
                     Spacer(Modifier.width(8.dp))
                     Text("Export PDF Summary", color = AppColors.Blue600, fontWeight = FontWeight.SemiBold)
                 }
+                FilledTonalButton(
+                    onClick = { viewModel.exportImages() },
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = AppColors.Blue600.copy(alpha = 0.12f),
+                        contentColor = AppColors.Blue600
+                    ),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Icon(Icons.Default.Download, null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("Export All Receipt Images (.zip)", fontWeight = FontWeight.SemiBold)
+                }
             }
         }
     }

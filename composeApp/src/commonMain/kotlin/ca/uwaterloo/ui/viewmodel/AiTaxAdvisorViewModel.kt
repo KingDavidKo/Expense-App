@@ -37,7 +37,7 @@ class AITaxAdvisorViewModel(
     init {
         appendAssistantMessage(
             "Hi! I’m your AI tax advisor. What tax period would you like to inquire about? " +
-                "Please use YYYY-MM-DD to YYYY-MM-DD."
+                "Please use YYYY-MM-DD to YYYY-MM-DD. Please note that for your privacy and security, we do not store nor use your data or this conversation history."
         )
     }
 
@@ -91,8 +91,8 @@ class AITaxAdvisorViewModel(
         exportContext = ""
         _uiState.value = AITaxAdvisorUiState()
         appendAssistantMessage(
-            "Starting a new chat. What tax period would you like to inquire about? " +
-                "Please use YYYY-MM-DD to YYYY-MM-DD."
+            "New chat started. What tax period would you like to inquire about? " +
+                "Please use YYYY-MM-DD to YYYY-MM-DD format to begin our conversation."
         )
     }
 
@@ -100,7 +100,7 @@ class AITaxAdvisorViewModel(
         val period = parsePeriod(message)
         if (period == null) {
             appendAssistantMessage(
-                "I couldn’t read that period. Please enter it as YYYY-MM-DD to YYYY-MM-DD."
+                "I couldn’t read that period. Please enter it as YYYY-MM-DD to YYYY-MM-DD so I can have more information on how to assist you better."
             )
             return
         }

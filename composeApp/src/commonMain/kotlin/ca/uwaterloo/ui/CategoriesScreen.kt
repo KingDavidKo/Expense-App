@@ -121,9 +121,9 @@ fun CategoriesScreen(
         // Tax Tips
         item {
             Spacer(modifier = Modifier.height(12.dp))
-            TaxTipsCard()
-            Spacer(modifier = Modifier.height(12.dp))
             AITaxAdvisorCard(onClick = onNavigateToAiTaxAdvisor)
+            Spacer(modifier = Modifier.height(12.dp))
+            TaxTipsCard()
             Spacer(modifier = Modifier.height(16.dp))
         }
     }

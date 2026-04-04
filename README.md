@@ -1,5 +1,18 @@
 # Expense Tracker
 
+## 1. Description 
+
+## 2. Project Information
+
+## 3. User Guide
+
+## 4. Design Documents
+
+## 5. Grading Instructions
+  After you pull our changes, please do a cold boot otherwise you won't be able to log in or create account. Furthermore, if you are using school wifi, please ensure that you have hotspot enabled. The app requests sometimes gets blocked by the university.
+
+  Additionally, in order to use the core functionality of this app (i.e. receipt scanning, tax advisor, budget categorization) you will need to create your own `local.properties` and enter your own `sdk.dir` as well as `GEMINI_API_KEY`, the latter can be created for free with any google accounts.
+
 
 ## Getting started
 [Here's our Team Contract](/Team%20Contract)\
@@ -7,7 +20,7 @@
 [Here's our Project Proposal](https://git.uwaterloo.ca/dyli/monkey/-/wikis/Project-Proposal)\
 [Here's our UML Diagram](https://git.uwaterloo.ca/dyli/monkey/-/blob/main/Mermaid.js?ref_type=heads)
 
-Note to TA/Prof/whoever marking our project: after you pull our changes, please do a cold boot otherwise you won't be able to log in or create account. Furthermore, if you are using school wifi, please ensure that you have hotspot enabled. The app requests sometimes gets blocked by the university.
+
 
 This is a Kotlin Multiplatform project targeting Android, iOS, Desktop (JVM).
 
@@ -35,7 +48,8 @@ in your IDE's toolbar or build it directly from the terminal:
   ```shell
   .\gradlew.bat :composeApp:assembleDebug
   ```
-  You can also click the green button to the top right of your Intellij or Andriod Studio to rebuild and run
+  You can also select the Build Project and Rebuild Project option from your Intellij or Andriod Studio for a quicker build/rebuild
+  To run the application, make sure you are in the composeApp page and click the green play button ▶︎ to the right.
   
 ### Build and Run Desktop (JVM) Application
 

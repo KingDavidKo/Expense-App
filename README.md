@@ -2,6 +2,11 @@
 
 ## 1. Description 
 
+
+
+Home Page Screenshot
+![alt text](https://git.uwaterloo.ca/dyli/monkey/-/blob/main/uploaded%20Images%20and%20files/Screen_Shot_2026-04-03_at_11.24.23_PM.png?ref_type=heads)
+
 ### Acknowledgements
 List of third party libraries used:
 * JetBrains Compose Multiplatform

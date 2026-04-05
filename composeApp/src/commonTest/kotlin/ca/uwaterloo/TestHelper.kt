@@ -10,6 +10,8 @@ import ca.uwaterloo.data.MockTaxRepository
 import ca.uwaterloo.domain.Model
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlin.math.abs
+import kotlin.test.assertTrue
 
 fun createTestModel(
     taxRepository: ca.uwaterloo.domain.TaxRepository = MockTaxRepository(),
@@ -30,3 +32,10 @@ fun createTestModel(
     receiptScanningService = receiptScanningService,
     scope = scope
 )
+
+fun assertDoubleEquals(expected: Double, actual: Double, tolerance: Double = 0.01) {
+    assertTrue(
+        abs(expected - actual) < tolerance,
+        "Expected <$expected> but was <$actual> (tolerance: $tolerance)"
+    )
+}

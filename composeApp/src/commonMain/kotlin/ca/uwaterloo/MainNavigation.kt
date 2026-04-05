@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import ca.uwaterloo.domain.Expense
 import ca.uwaterloo.domain.Model
+import ca.uwaterloo.ui.AITaxAdvisorScreen
 import ca.uwaterloo.ui.CreateBudgetScreen
 import ca.uwaterloo.ui.DashboardScreen
 import ca.uwaterloo.ui.AllExpensesScreen
@@ -26,6 +27,7 @@ import ca.uwaterloo.ui.SignupScreen
 import ca.uwaterloo.ui.UploadReceiptScreen
 import ca.uwaterloo.ui.CategoriesScreen
 import ca.uwaterloo.ui.viewmodel.BudgetPlannerViewModel
+import ca.uwaterloo.ui.viewmodel.AITaxAdvisorViewModel
 import ca.uwaterloo.ui.viewmodel.CategoriesViewModel
 import ca.uwaterloo.ui.viewmodel.CreateBudgetViewModel
 import ca.uwaterloo.ui.viewmodel.DashboardViewModel
@@ -45,6 +47,7 @@ enum class Screen {
     Upload,
     Categories,
     Budget,
+    AITaxAdvisor, // Sub-page
     Export, // Sub-page
     CreateBudget, // Sub-page
     ExpenseDetail, // Sub-page
@@ -57,6 +60,7 @@ fun MainNavigation(model: Model) {
     val dashboardViewModel = remember { DashboardViewModel(model) }
     val uploadReceiptViewModel = remember { UploadReceiptViewModel(model) }
     val categoriesViewModel = remember { CategoriesViewModel(model) }
+    val aiTaxAdvisorViewModel = remember { AITaxAdvisorViewModel(model) }
     val exportDataViewModel = remember { ExportDataViewModel(model) }
     val budgetPlannerViewModel = remember { BudgetPlannerViewModel(model) }
     val createBudgetViewModel = remember { CreateBudgetViewModel(model) }
@@ -68,7 +72,7 @@ fun MainNavigation(model: Model) {
     Scaffold(
         bottomBar = {
             // Only show bottom bar on the main tabs (not on sub-pages)
-            if (currentScreen != Screen.Export && currentScreen != Screen.Upload && currentScreen != Screen.CreateBudget && currentScreen != Screen.Login && currentScreen != Screen.Signup && currentScreen != Screen.ResetPassword && currentScreen != Screen.ExpenseDetail && currentScreen != Screen.AllExpenses) {
+            if (currentScreen != Screen.Export && currentScreen != Screen.Upload && currentScreen != Screen.CreateBudget && currentScreen != Screen.Login && currentScreen != Screen.Signup && currentScreen != Screen.ResetPassword && currentScreen != Screen.ExpenseDetail && currentScreen != Screen.AllExpenses && currentScreen != Screen.AITaxAdvisor) {
                 NavigationBar(
                     containerColor = Color.White
                 ) {
@@ -143,7 +147,12 @@ fun MainNavigation(model: Model) {
                     viewModel = uploadReceiptViewModel
                 )
                 Screen.Categories -> CategoriesScreen(
+                    onNavigateToAiTaxAdvisor = { currentScreen = Screen.AITaxAdvisor },
                     viewModel = categoriesViewModel
+                )
+                Screen.AITaxAdvisor -> AITaxAdvisorScreen(
+                    onBack = { currentScreen = Screen.Categories },
+                    viewModel = aiTaxAdvisorViewModel
                 )
                 Screen.Budget -> BudgetPlannerScreen(
                     onNavigateToCreateBudget = { currentScreen = Screen.CreateBudget },

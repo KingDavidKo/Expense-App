@@ -82,11 +82,11 @@ These resources were referenced for ideas and implementation guidance only, no c
 [Here's our Usage Guide page](https://git.uwaterloo.ca/dyli/monkey/-/wikis/Usage-Guide)
 
 ## 4. Design Documents
-[Here's our ERD Diagram](https://git.uwaterloo.ca/dyli/monkey/-/blob/main/Mermaid.js?ref_type=heads)\
-[Here's our Class Diagram]
+[Here's our ERD Diagram](https://git.uwaterloo.ca/dyli/monkey/-/blob/main/MermaidClassDiagrams.js?ref_type=heads)\
+[Here's our Class Diagram](https://git.uwaterloo.ca/dyli/monkey/-/blob/main/MermaidERD.js?ref_type=heads)
 
 ## 5. Grading Instructions
-  After you pull our changes, please do a cold boot otherwise you won't be able to log in or create account. Furthermore, if you are using school wifi, please ensure that you have hotspot enabled. The app requests sometimes gets blocked by the university.
+  After you pull our changes, please do a cold boot otherwise you won't be able to log in or create account. Furthermore, if you are using school wifi, please disable school wifi and ensure that you have hotspot enabled. The app requests sometimes gets blocked by the university, resulting in failure to log in and register for an account.
 
 ---
   Additionally, in order to use the core functionality of this app (i.e. receipt scanning, tax advisor, budget categorization) you will need to set up the local envrionment variables.
@@ -102,7 +102,7 @@ These resources were referenced for ideas and implementation guidance only, no c
 
   We implemented the two optional requirements for extra grades.
   1. Multi-platform support on Andriod, Desktop and IOS.
-  2. We also implemented the second optional requirement of Web Services, where we used external API from gemini in to implement our receipt scanning and tax advisor agent features. 
+  2. We also implemented the second optional requirement of Web Services, where we used external API from gemini in to implement our receipt scanning and tax advisor agent features. The API draws real-time data to answer tax inquries and the latest deduction policy changes in 2026
 
 
 ---

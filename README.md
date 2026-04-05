@@ -2,10 +2,27 @@
 
 ## 1. Description 
 
+Product Name and Description
 
+Expense Tracker is an budgeting and expense tracking app that helps users reach their budgeting goals while staying organized for tax season. Users simply upload their expenses by taking a picture of their receipts, and the app's built-in AI will create the purchase details and suggest categories automatically. Users can also edit the expenses for accuracy or leaving a note. Expenses are organized into tax-relevant categories inaccordance with with CRA tax code, while budeting tools help users understand where they are spending their money. This app uses supabase for authentication/data/storage, and it also supports receipt image handling and export features, including a Gemini-powered AI agent for receipt parsing and tax related inquiries/tips.
+
+Names and contact Info:\
+Amanbir - abehniwa@uwaterloo.ca\
+David - dkofman@uwaterloo.ca\
+Devin - dyli@uwaterloo.ca\
+Marco - z253chen1@uwaterloo.ca
 
 Home Page Screenshot
 ![alt text](uploaded Images and files/Screen_Shot_2026-04-03_at_11.24.23_PM.png)
+
+Link to Youtube Video: 
+
+Software releases
+Sprint 1 Demo: Version 0.10 release
+Sprint 2 Demo: Version 0.20 release
+Sprint 3 Demo: Version 0.30 release
+Sprint 4 Demo: Version 0.40 release
+Final submission: Version 1.0.0 final release
 
 ### Acknowledgements
 List of third party libraries used:
@@ -34,63 +51,36 @@ List of third party libraries used:
   - org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.1
 
 List of external source code references used:
+These resources were referenced for ideas and implementation guidance only, no code from these sites were copy and pasted verbatim
+* Source: Kotlin docs: https://kotlinlang.org/docs/home.html
+  - Used for: Kotlin language syntax, coroutines, serialization patterns
+  - Modifications made: Reference only (only ideas were referenced)
+* Source: Android dev: https://developer.android.com/kotlin 
+  - Used for: Android/Kotlin best practices and API usage guidance
+  - Modifications made: Reference only (only ideas were referenced)
+* Source: How to kotlin video by Google: https://www.youtube.com/watch?v=6P20npkvcb8 
+* Source: Supabase Kotlin Auth documentation
+  - URL: https://supabase.com/docs/reference/kotlin/auth-signinwithpassword
+  - Used for: Email sign-in/sign-up and password reset flow
+  - Referenced location: SupabaseAuthRepository.kt
+  - Modifications made: Adapted the idea to implement the repository pattern for this app
+
+
+Source: Coil Compose documentation
 
 ## 2. Project Information
+[Here's our Team Contract](/Team%20Contract)\
+[Here's our Project Proposal](https://git.uwaterloo.ca/dyli/monkey/-/wikis/Project-Proposal)\
+[Here's our Meeting Minutes](/Meeting%20Minutes)\
 [Here's our Team Reflections Page](https://git.uwaterloo.ca/dyli/monkey/-/wikis/Team-Reflections)
 
 ## 3. User Guide
 
 ### Getting started
-[Here's our Team Contract](/Team%20Contract)\
-[Here's our Meeting Minutes](/Meeting%20Minutes)\
-[Here's our Project Proposal](https://git.uwaterloo.ca/dyli/monkey/-/wikis/Project-Proposal)
+[Here's our getting started page](https://git.uwaterloo.ca/dyli/monkey/-/wikis/Getting-Started)
 
-This is a Kotlin Multiplatform project that supports Android, iOS, Desktop (JVM) platforms.
-
-* [/composeApp](./composeApp/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-  - [commonMain](./composeApp/src/commonMain/kotlin) is for code that's common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple's CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./composeApp/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./composeApp/src/jvmMain/kotlin)
-    folder is the appropriate location.
-
-* [/iosApp](./iosApp/iosApp) contains iOS applications. Even if you're sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
-
-#### Build and Run Android Application
-
-To build and run the development version of the Android app, use the run configuration from the run widget
-in your IDE's toolbar or build it directly from the terminal:
-- on macOS/Linux
-  ```shell
-  ./gradlew :composeApp:assembleDebug
-  ```
-- on Windows
-  ```shell
-  .\gradlew.bat :composeApp:assembleDebug
-  ```
-  You can also select the Build Project and Rebuild Project option from your Intellij or Andriod Studio for a quicker build/rebuild
-  To run the application, make sure you are in the composeApp page and click the green play button ▶︎ to the right.
-  
-#### Build and Run Desktop (JVM) Application
-
-To build and run the development version of the desktop app, use the run configuration from the run widget
-in your IDE's toolbar or run it directly from the terminal:
-- on macOS/Linux
-  ```shell
-  ./gradlew :composeApp:run
-  ```
-- on Windows
-  ```shell
-  .\gradlew.bat :composeApp:run
-  ```
-
-#### Build and Run iOS Application
-
-To build and run the development version of the iOS app, use the run configuration from the run widget
-in your IDE's toolbar or open the [/iosApp](./iosApp) directory in Xcode and run it from there.
+### Usage Guide
+[Here's our Usage Guide page](https://git.uwaterloo.ca/dyli/monkey/-/wikis/Usage-Guide)
 
 ## 4. Design Documents
 [Here's our ERD Diagram]\
@@ -100,6 +90,8 @@ in your IDE's toolbar or open the [/iosApp](./iosApp) directory in Xcode and run
   After you pull our changes, please do a cold boot otherwise you won't be able to log in or create account. Furthermore, if you are using school wifi, please ensure that you have hotspot enabled. The app requests sometimes gets blocked by the university.
 
   Additionally, in order to use the core functionality of this app (i.e. receipt scanning, tax advisor, budget categorization) you will need to create your own `local.properties` and enter your own `sdk.dir` as well as `GEMINI_API_KEY`, the latter can be created for free with any google accounts.
+
+  We implemented the two optional requirements for extra grades. The first feaure is multi-platform support on Andriod, Desktop and IOS. We also implemented the second optional requirement of Web Services, where we used external API from gemini in to implement our receipt scanning and tax advisor agent features. 
 
 
 ---

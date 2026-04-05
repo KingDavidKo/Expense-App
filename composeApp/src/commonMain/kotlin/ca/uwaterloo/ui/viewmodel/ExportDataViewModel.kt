@@ -1,6 +1,7 @@
 package ca.uwaterloo.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import ca.uwaterloo.domain.Model
 import ca.uwaterloo.domain.TaxLine
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -11,6 +12,7 @@ import ca.uwaterloo.getSafeDownloadFolder
 import ca.uwaterloo.shareFile
 import ca.uwaterloo.showToast
 import ca.uwaterloo.utils.formatCurrency
+import kotlinx.coroutines.launch
 
 // UI State for Export Data
 data class ExportDataUiState(
@@ -82,5 +84,26 @@ class ExportDataViewModel (
             startDate = state.startDate,
             endDate = state.endDate
         )
+    }
+    fun exportImages() {
+        val state = uiState.value
+        val folder = getSafeDownloadFolder()
+        if (folder.isEmpty()) return
+
+        val fullPath = "$folder/Receipts_${state.startDate}.zip"
+
+        viewModelScope.launch {
+            try {
+                showToast("Downloading images and creating ZIP...")
+
+                model.generateReceiptsZip(fullPath, state.startDate, state.endDate)
+
+                shareFile(fullPath)
+                showToast("ZIP exported successfully")
+            } catch (e: Exception) {
+                e.printStackTrace()
+                showToast(e.message ?: "Export failed")
+            }
+        }
     }
 }

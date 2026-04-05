@@ -48,4 +48,17 @@ class SupabaseExpenseRepository : ExpenseRepository {
             bucket.publicUrl(fileName)
         }
     }
+
+    suspend fun downloadReceiptImage(remotePath: String): ByteArray? {
+        return withContext(Dispatchers.IO) {
+            try {
+                val fileName = remotePath.substringAfterLast("/")
+                val bucket = client.storage.from("receipts")
+                bucket.downloadPublic(fileName)
+            } catch (e: Exception) {
+                println("Download failed for $remotePath: ${e.message}")
+                null
+            }
+        }
+    }
 }

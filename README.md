@@ -64,9 +64,7 @@ These resources were referenced for ideas and implementation guidance only, no c
   - Used for: Email sign-in/sign-up and password reset flow
   - Referenced location: SupabaseAuthRepository.kt
   - Modifications made: Adapted the idea to implement the repository pattern for this app
-
-
-Source: Coil Compose documentation
+* Source: Coil Compose documentation
 
 ## 2. Project Information
 [Here's our Team Contract](/Team%20Contract)\

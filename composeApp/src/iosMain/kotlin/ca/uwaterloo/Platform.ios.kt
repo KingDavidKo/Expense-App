@@ -58,13 +58,27 @@ class IOSPlatform: Platform {
 }
 
 actual fun showToast(message: String) {
-    val rootViewController = UIApplication.sharedApplication.keyWindow?.rootViewController
+    val rootViewController = UIApplication.sharedApplication.keyWindow?.rootViewController ?: return
+    val presented = rootViewController.presentedViewController
+
+    if (presented != null && presented !is UIAlertController) return
+
+    if (presented is UIAlertController) {
+        presented.dismissViewControllerAnimated(false) {
+            presentToastAlert(rootViewController, message)
+        }
+    } else {
+        presentToastAlert(rootViewController, message)
+    }
+}
+
+private fun presentToastAlert(viewController: UIViewController, message: String) {
     val alert = UIAlertController.alertControllerWithTitle(
         title = null,
         message = message,
         preferredStyle = UIAlertControllerStyleAlert
     )
-    rootViewController?.presentViewController(alert, animated = true, completion = null)
+    viewController.presentViewController(alert, animated = true, completion = null)
 
     dispatch_after(
         dispatch_time(DISPATCH_TIME_NOW, 2L * NSEC_PER_SEC.toLong()),
@@ -83,7 +97,16 @@ actual fun getSafeDownloadFolder(): String {
 actual fun shareFile(filePath: String) {
     val url = NSURL.fileURLWithPath(filePath)
     val activityController = UIActivityViewController(listOf(url), null)
-    UIApplication.sharedApplication.keyWindow?.rootViewController?.presentViewController(activityController, true, null)
+    val rootVC = UIApplication.sharedApplication.keyWindow?.rootViewController ?: return
+
+    // dismiss any existing presentation before showing share sheet
+    if (rootVC.presentedViewController != null) {
+        rootVC.dismissViewControllerAnimated(false) {
+            rootVC.presentViewController(activityController, true, null)
+        }
+    } else {
+        rootVC.presentViewController(activityController, true, null)
+    }
 }
 
 actual val hasCamera: Boolean = true

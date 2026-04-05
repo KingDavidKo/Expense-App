@@ -36,9 +36,6 @@ fun DashboardScreen(
     onNavigateToExport: () -> Unit,
     onNavigateToUpload: () -> Unit,
     onLogout: () -> Unit,
-    onNavigateToReports: () -> Unit = {},
-    onNavigateToTaxGuide: () -> Unit = {},
-    onNavigateToSettings: () -> Unit = {},
     onNavigateToExpenseDetail: (Expense) -> Unit = {},
     onNavigateToAllExpenses: () -> Unit = {},
     viewModel: DashboardViewModel = viewModel()

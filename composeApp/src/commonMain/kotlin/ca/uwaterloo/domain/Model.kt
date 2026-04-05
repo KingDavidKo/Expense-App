@@ -222,6 +222,45 @@ class Model(
         return result
     }
 
+    suspend fun generateReceiptsZip(
+        fullPath: String,
+        startDate: String,
+        endDate: String
+    ) = withContext(Dispatchers.IO) {
+        val expensesToExport = _expenses.filter {
+            it.date in startDate..endDate && !it.receiptImagePath.isNullOrBlank()
+        }
+
+        if (expensesToExport.isEmpty()) throw Exception("No images found for this period.")
+
+        val tempDir = fullPath.toPath().parent!!.div("temp_receipts_export")
+        FileSystem.SYSTEM.createDirectories(tempDir)
+        val localFiles = mutableListOf<String>()
+
+        try {
+            val repo = expenseRepository as? SupabaseExpenseRepository
+
+            expensesToExport.forEach { expense ->
+                val bytes = repo?.downloadReceiptImage(expense.receiptImagePath!!)
+                if (bytes != null) {
+                    val fileName = "${expense.merchant.replace(" ", "_")}_${expense.date}_${expense.id.take(4)}.jpg"
+                    val filePath = tempDir.div(fileName)
+
+                    FileSystem.SYSTEM.write(filePath) { write(bytes) }
+                    localFiles.add(filePath.toString())
+                }
+            }
+
+            if (localFiles.isNotEmpty()) {
+                ca.uwaterloo.utils.ZipUtils.zipFiles(localFiles, fullPath)
+            } else {
+                throw Exception("Failed to download any images from cloud storage.")
+            }
+        } finally {
+            FileSystem.SYSTEM.deleteRecursively(tempDir)
+        }
+    }
+
     // Add the functions you need guys to handle the data
     fun loadScannedReceipt() {
         _scannedReceipt = receiptRepository.getScannedReceipt()

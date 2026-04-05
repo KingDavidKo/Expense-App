@@ -83,15 +83,28 @@ Source: Coil Compose documentation
 [Here's our Usage Guide page](https://git.uwaterloo.ca/dyli/monkey/-/wikis/Usage-Guide)
 
 ## 4. Design Documents
-[Here's our ERD Diagram]\
-[Here's our Class Diagram](https://git.uwaterloo.ca/dyli/monkey/-/blob/main/Mermaid.js?ref_type=heads)
+[Here's our ERD Diagram](https://git.uwaterloo.ca/dyli/monkey/-/blob/main/Mermaid.js?ref_type=heads)\
+[Here's our Class Diagram]
 
 ## 5. Grading Instructions
   After you pull our changes, please do a cold boot otherwise you won't be able to log in or create account. Furthermore, if you are using school wifi, please ensure that you have hotspot enabled. The app requests sometimes gets blocked by the university.
 
-  Additionally, in order to use the core functionality of this app (i.e. receipt scanning, tax advisor, budget categorization) you will need to create your own `local.properties` and enter your own `sdk.dir` as well as `GEMINI_API_KEY`, the latter can be created for free with any google accounts.
+---
+  Additionally, in order to use the core functionality of this app (i.e. receipt scanning, tax advisor, budget categorization) you will need to set up the local envrionment variables.
 
-  We implemented the two optional requirements for extra grades. The first feaure is multi-platform support on Andriod, Desktop and IOS. We also implemented the second optional requirement of Web Services, where we used external API from gemini in to implement our receipt scanning and tax advisor agent features. 
+  Add your Gemini API key to `local.properties` (project root):                                                                                                                 
+   
+  ```properties
+  GEMINI_API_KEY=your_api_key_here
+  ```
+
+▎ Note: local.properties is git-ignored and should never be committed.
+
+---
+
+  We implemented the two optional requirements for extra grades.
+  1. Multi-platform support on Andriod, Desktop and IOS.
+  2. We also implemented the second optional requirement of Web Services, where we used external API from gemini in to implement our receipt scanning and tax advisor agent features. 
 
 
 ---

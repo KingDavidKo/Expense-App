@@ -102,7 +102,7 @@ These resources were referenced for ideas and implementation guidance only, no c
 
   We implemented the two optional requirements for extra grades.
   1. Multi-platform support on Andriod, Desktop and IOS.
-  2. We also implemented the second optional requirement of Web Services, where we used external API from gemini in to implement our receipt scanning and tax advisor agent features. 
+  2. We also implemented the second optional requirement of Web Services, where we used external API from gemini in to implement our receipt scanning and tax advisor agent features. The API draws real-time data to answer tax inquries and the latest deduction policy changes in 2026
 
 
 ---

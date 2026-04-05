@@ -95,10 +95,9 @@ Source: Coil Compose documentation
   Add your Gemini API key to `local.properties` (project root):                                                                                                                 
    
   ```properties
-  GEMINI_API_KEY=your_api_key_here
+  GEMINI_API_KEY=AIzaSyD_eBZkvT0rwRSleyoNpYKmU5sy6ooJSfE
+  # Can use the key provided above or create one for free in https://aistudio.google.com/
   ```
-
-▎ Note: local.properties is git-ignored and should never be committed.
 
 ---
 

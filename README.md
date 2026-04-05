@@ -16,6 +16,7 @@ Home Page Screenshot
 ![alt text](uploaded Images and files/Screen_Shot_2026-04-03_at_11.24.23_PM.png)
 
 Link to Youtube Video: 
+* For a more detailed breakdown of the features, please scroll below to see the Usage Guide
 
 Software releases
 Sprint 1 Demo: Version 0.10 release

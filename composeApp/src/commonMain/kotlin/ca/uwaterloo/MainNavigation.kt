@@ -123,9 +123,6 @@ fun MainNavigation(model: Model) {
                     onNavigateToExport = { currentScreen = Screen.Export },
                     onNavigateToUpload = { currentScreen = Screen.Upload },
                     onLogout = { currentScreen = Screen.Login }, // logout feature implemented March 28
-                    onNavigateToReports = { /* TODO: Navigate to Reports */ },
-                    onNavigateToTaxGuide = { /* TODO: Navigate to Tax Guide */ },
-                    onNavigateToSettings = { /* TODO: Navigate to Settings */ },
                     onNavigateToExpenseDetail = { expense ->
                         expenseDetailViewModel.selectExpense(expense)
                         currentScreen = Screen.ExpenseDetail

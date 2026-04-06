@@ -78,7 +78,7 @@ These resources were referenced for ideas and implementation guidance only, no c
 [Here's our Usage Guide page](https://git.uwaterloo.ca/dyli/monkey/-/wikis/Usage-Guide)
 
 ## 4. Design Documents
-Use mermaid.live to visualize the diagrams: 
+Use mermaid.live to visualize the diagrams:\
 [Here's our ERD Diagram](https://git.uwaterloo.ca/dyli/monkey/-/blob/main/MermaidClassDiagrams.js?ref_type=heads)\
 [Here's our Class Diagram](https://git.uwaterloo.ca/dyli/monkey/-/blob/main/MermaidERD.js?ref_type=heads)
 

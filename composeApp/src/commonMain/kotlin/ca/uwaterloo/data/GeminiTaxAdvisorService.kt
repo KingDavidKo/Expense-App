@@ -32,7 +32,7 @@ class GeminiTaxAdvisorService(
                 Content(parts = listOf(Part(text = prompt)))
             ),
             generationConfig = GenerationConfig(
-                temperature = 0.3
+                temperature = 0.3 // low randomness
             )
         )
 

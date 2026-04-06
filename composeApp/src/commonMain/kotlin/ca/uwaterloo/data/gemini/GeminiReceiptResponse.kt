@@ -1,7 +1,6 @@
 package ca.uwaterloo.data.gemini
-
 import kotlinx.serialization.Serializable
-
+// json schema for response extraction
 @Serializable
 data class GeminiReceiptResponse(
     val merchant: String = "",

@@ -11,7 +11,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class ExpenseDetailViewModelTest {
-
+// aggregation of tests for all expense files
     private fun createViewModel() = ExpenseDetailViewModel(
         model = ca.uwaterloo.createTestModel(),
         imageStorage = MockImageStorage()

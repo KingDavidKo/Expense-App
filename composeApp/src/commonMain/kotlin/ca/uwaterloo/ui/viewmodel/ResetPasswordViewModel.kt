@@ -81,8 +81,8 @@ class ResetPasswordViewModel(
 
     fun verifyCode() {
         val state = _uiState.value
-        if (state.otpCode.length < 6) {
-            _uiState.update { it.copy(errorMessage = "Enter valid 6-digit code") }
+        if (state.otpCode.isBlank()) {
+            _uiState.update { it.copy(errorMessage = "Please enter the verification code") }
             return
         }
 

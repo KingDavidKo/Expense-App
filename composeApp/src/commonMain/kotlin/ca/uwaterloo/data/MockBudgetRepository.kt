@@ -14,7 +14,6 @@ class MockBudgetRepository : BudgetRepository {
     )
 
     override suspend fun getBudgets(): List<Budget> = budgets
-
     override suspend fun saveBudget(budget: Budget) {
         budgets.add(budget)
     }

@@ -8,7 +8,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-class MockAuthRepositoryTest {
+class MockAuthRepositoryTest { // test aggregation for mock repos
 
     @Test
     fun loginWithValidCredentialsReturnsTrue() = runBlocking {

@@ -3,7 +3,7 @@ package ca.uwaterloo.data.entity
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class EntityMappingTest {
+class EntityMappingTest { // aggregated tests for all entity files
 
     @Test
     fun testBudgetMapping() {

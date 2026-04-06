@@ -8,7 +8,7 @@ interface PDFGenerator {
     )
 }
 
-interface Platform {
+interface Platform { // IOS, andriod and desktop
     val name: String
 }
 

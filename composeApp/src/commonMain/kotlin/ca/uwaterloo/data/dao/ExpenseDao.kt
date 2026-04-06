@@ -8,7 +8,7 @@ import androidx.room.Query
 import ca.uwaterloo.data.entity.ExpenseEntity
 
 @Dao
-interface ExpenseDao {
+interface ExpenseDao { // read,insert,deletion of expenses
     @Query("SELECT * FROM expenses")
     suspend fun getAllExpenses(): List<ExpenseEntity>
 

@@ -9,7 +9,7 @@ import androidx.room.Update
 import ca.uwaterloo.data.entity.BudgetEntity
 
 @Dao
-interface BudgetDao {
+interface BudgetDao { // manages the budget tables
     @Query("SELECT * FROM budgets")
     suspend fun getAllBudgets(): List<BudgetEntity>
 

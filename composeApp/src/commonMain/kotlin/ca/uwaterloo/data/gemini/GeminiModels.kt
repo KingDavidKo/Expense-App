@@ -1,7 +1,6 @@
 package ca.uwaterloo.data.gemini
-
 import kotlinx.serialization.Serializable
-
+// shared request/response DTOs for Gemini HTTP calls
 @Serializable
 data class GeminiRequest(
     val contents: List<Content>,

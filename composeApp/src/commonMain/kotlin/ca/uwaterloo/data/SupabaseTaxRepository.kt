@@ -15,7 +15,7 @@ class SupabaseTaxRepository : TaxRepository {
             .select()
             .decodeList<TaxLine>()
     }
-
+// try catch logging during sync implemented
     override suspend fun saveTaxLines(lines: List<TaxLine>) {
         withContext(Dispatchers.Default) {
             try {

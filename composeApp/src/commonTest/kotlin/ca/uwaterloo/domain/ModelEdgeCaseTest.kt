@@ -12,7 +12,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class ModelEdgeCaseTest {
-
+// aggrgation of varous tests for various files under the model folder
     @Test
     fun getTotalDeductibleExcludesPersonalLine() {
         val model = createTestModel(

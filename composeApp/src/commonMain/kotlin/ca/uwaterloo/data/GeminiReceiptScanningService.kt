@@ -22,7 +22,7 @@ import kotlinx.serialization.json.Json
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 
-class GeminiReceiptScanningService(
+class GeminiReceiptScanningService( // sends both prompt + base64 image, asks Gemini to return strict JSON
     private val httpClient: HttpClient = HttpClientProvider.client,
     private val apiKey: String = GeneratedApiConfig.GEMINI_API_KEY
 ) : ReceiptScanningService {
@@ -108,7 +108,7 @@ class GeminiReceiptScanningService(
             items = receiptData.items.map { ReceiptItem(it.name, it.price) }
         )
     }
-
+// prompting
     private fun buildPrompt(
         taxCategories: List<String>,
         taxLines: List<TaxLine>,
@@ -150,8 +150,7 @@ class GeminiReceiptScanningService(
             defaultValue = "0000"
         )
     }
-
-    private fun normalizeToAllowedValue(
+    private fun normalizeToAllowedValue( // normalizes category/tax-line values to allowed app options
         value: String,
         allowedValues: List<String>,
         defaultValue: String
@@ -161,3 +160,4 @@ class GeminiReceiptScanningService(
         return match ?: defaultValue
     }
 }
+

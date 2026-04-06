@@ -16,4 +16,4 @@ interface TaxLineDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertTaxLines(lines: List<TaxLineEntity>)
-}
+} // reads tax lines, but can also clear all rows, then insert a list

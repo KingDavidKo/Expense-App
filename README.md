@@ -12,17 +12,17 @@ David - dkofman@uwaterloo.ca\
 Devin - dyli@uwaterloo.ca\
 Marco - z253chen1@uwaterloo.ca
 
-Home Page Screenshot
+Home Page Screenshot\
 ![alt text](uploaded Images and files/Screen_Shot_2026-04-03_at_11.24.23_PM.png)
 
 Link to Youtube Video: 
 * For a more detailed breakdown of the features, please scroll below to see the Usage Guide
 
 Software releases
-Sprint 1 Demo: Version 0.10 release
-Sprint 2 Demo: Version 0.20 release
-Sprint 3 Demo: Version 0.30 release
-Sprint 4 Demo: Version 0.40 release
+Sprint 1 Demo: Version 0.10 release\
+Sprint 2 Demo: Version 0.20 release\
+Sprint 3 Demo: Version 0.30 release\
+Sprint 4 Demo: Version 0.40 release\
 Final submission: Version 1.0.0 final release
 
 ### Acknowledgements

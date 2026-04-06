@@ -86,7 +86,7 @@ These resources were referenced for ideas and implementation guidance only, no c
 [Here's our Class Diagram](https://git.uwaterloo.ca/dyli/monkey/-/blob/main/MermaidERD.js?ref_type=heads)
 
 ## 5. Grading Instructions
-  After you pull our changes, please do a cold boot otherwise you won't be able to log in or create account. Furthermore, if you are using school wifi, please disable school wifi and ensure that you have hotspot enabled. The app requests sometimes gets blocked by the university, resulting in failure to log in and register for an account.
+  After you pull our changes, please do a cold boot otherwise you won't be able to log in or create account. Furthermore, if you are using school wifi, please disable school wifi and ensure that you have hotspot enabled. The app requests sometimes gets blocked by the university, resulting in failure to log in and register for an account. If you still have a problem, see the trouble shoot page in our getting started wiki or reach out to one of the team members and we will respond swiftly.
 
 ---
   Additionally, in order to use the core functionality of this app (i.e. receipt scanning, tax advisor, budget categorization) you will need to set up the local envrionment variables.

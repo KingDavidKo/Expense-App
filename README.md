@@ -79,8 +79,8 @@ These resources were referenced for ideas and implementation guidance only, no c
 
 ## 4. Design Documents
 Use mermaid.live to visualize the diagrams:\
-[Here's our ERD Diagram](https://git.uwaterloo.ca/dyli/monkey/-/blob/main/MermaidClassDiagrams.js?ref_type=heads)\
-[Here's our Class Diagram](https://git.uwaterloo.ca/dyli/monkey/-/blob/main/MermaidERD.js?ref_type=heads)
+[Here's our ERD Diagram](https://git.uwaterloo.ca/dyli/monkey/-/blob/main/MermaidERD.js?ref_type=heads)\
+[Here's our Class Diagram](https://git.uwaterloo.ca/dyli/monkey/-/blob/main/MermaidClassDiagrams.js?ref_type=heads)
 
 ## 5. Grading Instructions
   After you pull our changes, please do a cold boot otherwise you won't be able to log in or create account. Furthermore, if you are using school wifi, please disable school wifi and ensure that you have hotspot enabled. The app requests sometimes gets blocked by the university, resulting in failure to log in and register for an account. If you still have a problem, see the trouble shoot page in our getting started wiki or reach out to one of the team members and we will respond swiftly.

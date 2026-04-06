@@ -1,7 +1,7 @@
 erDiagram
-    CATEGORIES --o{ BUDGETS : "limits by"
-    CATEGORIES --o{ EXPENSES : "categorizes"
-    TAX_LINES ||--o{ EXPENSES : "associated with"
+    CATEGORIES ||--o{ BUDGETS : limits_by
+    CATEGORIES ||--o{ EXPENSES : categorizes
+    TAX_LINES ||--o{ EXPENSES : associated_with
 
     CATEGORIES {
         string id PK

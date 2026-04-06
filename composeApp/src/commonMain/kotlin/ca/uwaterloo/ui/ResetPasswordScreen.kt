@@ -18,8 +18,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Numbers
 import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -31,6 +32,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -41,11 +43,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ca.uwaterloo.ui.theme.AppColors
 import ca.uwaterloo.ui.viewmodel.ResetPasswordViewModel
+import ca.uwaterloo.ui.viewmodel.ResetStep
 
 @Composable
 fun ResetPasswordScreen( // enter screen and navigation
@@ -53,6 +56,16 @@ fun ResetPasswordScreen( // enter screen and navigation
     viewModel: ResetPasswordViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+
+    LaunchedEffect(Unit) {
+        viewModel.resetToInitialStep()
+    }
+
+    LaunchedEffect(uiState.isSuccess) {
+        if (uiState.isSuccess) {
+            onBackToLogin()
+        }
+    }
 
     Box(
         modifier = Modifier
@@ -72,76 +85,6 @@ fun ResetPasswordScreen( // enter screen and navigation
                 .widthIn(max = 420.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            if (uiState.isSuccess) {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(20.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(64.dp)
-                                .clip(MaterialTheme.shapes.extraLarge)
-                                .background(AppColors.Green100),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.CheckCircle,
-                                contentDescription = null,
-                                tint = AppColors.Green600,
-                                modifier = Modifier.size(34.dp)
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        Text(
-                            text = "Check your email",
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.SemiBold
-                        )
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        Text(
-                            text = "We've sent password reset instructions to ${uiState.email}",
-                            style = MaterialTheme.typography.bodyMedium,
-                            textAlign = TextAlign.Center,
-                            color = AppColors.Gray600
-                        )
-
-                        Spacer(modifier = Modifier.height(6.dp))
-
-                        Text(
-                            text = "Demo mode: this screen is UI-only",
-                            style = MaterialTheme.typography.bodySmall,
-                            textAlign = TextAlign.Center,
-                            color = AppColors.Gray500
-                        )
-
-                        Spacer(modifier = Modifier.height(18.dp))
-
-                        Button(
-                            onClick = onBackToLogin,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(52.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = AppColors.Blue600,
-                                contentColor = Color.White
-                            )
-                        ) {
-                            Text("Back to Sign In")
-                        }
-                    }
-                }
-                return@Column
-            }
-
             Box(
                 modifier = Modifier
                     .size(80.dp)
@@ -205,7 +148,11 @@ fun ResetPasswordScreen( // enter screen and navigation
                     Spacer(modifier = Modifier.height(12.dp))
 
                     Text(
-                        text = "Reset your password",
+                        text = when (uiState.step) {
+                            ResetStep.EMAIL -> "Reset your password"
+                            ResetStep.VERIFY -> "Verify Code"
+                            ResetStep.NEW_PASSWORD -> "New Password"
+                        },
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -213,34 +160,86 @@ fun ResetPasswordScreen( // enter screen and navigation
                     Spacer(modifier = Modifier.height(4.dp))
 
                     Text(
-                        text = "Enter your email to receive reset instructions",
+                        text = when (uiState.step) {
+                            ResetStep.EMAIL -> "Enter your email to receive a code"
+                            ResetStep.VERIFY -> "Enter the code sent to ${uiState.email}"
+                            ResetStep.NEW_PASSWORD -> "Choose a new strong password"
+                        },
                         style = MaterialTheme.typography.bodyMedium,
                         color = AppColors.Gray500
                     )
 
                     Spacer(modifier = Modifier.height(20.dp))
 
-                    OutlinedTextField(
-                        value = uiState.email,
-                        onValueChange = viewModel::updateEmail,
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Email Address") },
-                        placeholder = { Text("your@email.com") },
-                        singleLine = true,
-                        leadingIcon = {
-                            Icon(Icons.Default.Email, contentDescription = null, tint = AppColors.Gray400)
-                        },
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Email,
-                            autoCorrectEnabled = false,
-                            imeAction = ImeAction.Done
-                        ),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = AppColors.Blue600,
-                            focusedLabelColor = AppColors.Blue600,
-                            cursorColor = AppColors.Blue600
-                        )
-                    )
+                    when (uiState.step) {
+                        ResetStep.EMAIL -> {
+                            OutlinedTextField(
+                                value = uiState.email,
+                                onValueChange = viewModel::updateEmail,
+                                modifier = Modifier.fillMaxWidth(),
+                                label = { Text("Email Address") },
+                                placeholder = { Text("your@email.com") },
+                                singleLine = true,
+                                leadingIcon = {
+                                    Icon(Icons.Default.Email, contentDescription = null, tint = AppColors.Gray400)
+                                },
+                                keyboardOptions = KeyboardOptions(
+                                    keyboardType = KeyboardType.Email,
+                                    autoCorrectEnabled = false,
+                                    imeAction = ImeAction.Done
+                                ),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedBorderColor = AppColors.Blue600,
+                                    focusedLabelColor = AppColors.Blue600,
+                                    cursorColor = AppColors.Blue600
+                                )
+                            )
+                        }
+                        ResetStep.VERIFY -> {
+                            OutlinedTextField(
+                                value = uiState.otpCode,
+                                onValueChange = viewModel::updateOtpCode,
+                                modifier = Modifier.fillMaxWidth(),
+                                label = { Text("Verification Code") },
+                                placeholder = { Text("123456") },
+                                singleLine = true,
+                                leadingIcon = {
+                                    Icon(Icons.Default.Numbers, contentDescription = null, tint = AppColors.Gray400)
+                                },
+                                keyboardOptions = KeyboardOptions(
+                                    keyboardType = KeyboardType.Number,
+                                    imeAction = ImeAction.Done
+                                ),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedBorderColor = AppColors.Blue600,
+                                    focusedLabelColor = AppColors.Blue600,
+                                    cursorColor = AppColors.Blue600
+                                )
+                            )
+                        }
+                        ResetStep.NEW_PASSWORD -> {
+                            OutlinedTextField(
+                                value = uiState.newPassword,
+                                onValueChange = viewModel::updateNewPassword,
+                                modifier = Modifier.fillMaxWidth(),
+                                label = { Text("New Password") },
+                                singleLine = true,
+                                visualTransformation = PasswordVisualTransformation(),
+                                leadingIcon = {
+                                    Icon(Icons.Default.Lock, contentDescription = null, tint = AppColors.Gray400)
+                                },
+                                keyboardOptions = KeyboardOptions(
+                                    keyboardType = KeyboardType.Password,
+                                    imeAction = ImeAction.Done
+                                ),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedBorderColor = AppColors.Blue600,
+                                    focusedLabelColor = AppColors.Blue600,
+                                    cursorColor = AppColors.Blue600
+                                )
+                            )
+                        }
+                    }
 
                     Spacer(modifier = Modifier.height(12.dp))
 
@@ -258,8 +257,14 @@ fun ResetPasswordScreen( // enter screen and navigation
                     }
 
                     Button(
-                        onClick = { viewModel.sendResetLink() },
-                        enabled = uiState.email.isNotBlank() && !uiState.isLoading,
+                        onClick = {
+                            when (uiState.step) {
+                                ResetStep.EMAIL -> viewModel.sendResetCode()
+                                ResetStep.VERIFY -> viewModel.verifyCode()
+                                ResetStep.NEW_PASSWORD -> viewModel.updatePassword()
+                            }
+                        },
+                        enabled = !uiState.isLoading,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(52.dp),
@@ -268,7 +273,14 @@ fun ResetPasswordScreen( // enter screen and navigation
                             contentColor = Color.White
                         )
                     ) {
-                        Text(if (uiState.isLoading) "Sending..." else "Send Reset Link")
+                        Text(
+                            text = if (uiState.isLoading) "Processing..."
+                            else when (uiState.step) {
+                                ResetStep.EMAIL -> "Send Code"
+                                ResetStep.VERIFY -> "Verify Code"
+                                ResetStep.NEW_PASSWORD -> "Reset Password"
+                            }
+                        )
                     }
                     Spacer(modifier = Modifier.height(16.dp))
                 }

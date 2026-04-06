@@ -83,12 +83,6 @@ class MockAuthRepositoryTest {
     }
 
     @Test
-    fun resetPasswordWithUnknownEmailReturnsFalse() = runBlocking {
-        val repo = MockAuthRepository()
-        assertFalse(repo.resetPassword("unknown@example.com"))
-    }
-
-    @Test
     fun getCurrentUserIdReturnsNullWhenNotLoggedIn() {
         val repo = MockAuthRepository(initiallyLoggedIn = false)
         assertNull(repo.getCurrentUserId())

@@ -555,9 +555,34 @@ class Model(
 
     // Supabase password reset
     suspend fun resetPassword(email: String): Boolean {
-        return authRepository.resetPassword(email)
+        return try {
+            authRepository.resetPassword(email)
+            true
+        } catch (e: Exception) {
+            println("Reset request failed: ${e.message}")
+            false
+        }
     }
 
+    suspend fun verifyResetCode(email: String, code: String): Boolean {
+        return try {
+            authRepository.verifyResetCode(email, code)
+            true
+        } catch (e: Exception) {
+            println("Verification failed: ${e.message}")
+            false
+        }
+    }
+
+    suspend fun updateUserPassword(newPassword: String): Boolean {
+        return try {
+            authRepository.updateUserPassword(newPassword)
+            true
+        } catch (e: Exception) {
+            println("Update failed: ${e.message}")
+            false
+        }
+    }
 
     fun seedDatabase() {
         scope.launch(Dispatchers.IO) {

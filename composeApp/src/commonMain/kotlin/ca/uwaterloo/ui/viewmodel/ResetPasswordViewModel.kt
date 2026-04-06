@@ -6,10 +6,20 @@ import ca.uwaterloo.domain.Model
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+enum class ResetStep {
+    EMAIL,
+    VERIFY,
+    NEW_PASSWORD
+}
 
 data class ResetPasswordUiState(
     val email: String = "",
+    val otpCode: String = "",
+    val newPassword: String = "",
+    val step: ResetStep = ResetStep.EMAIL,
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
     val successMessage: String? = null,
@@ -24,42 +34,91 @@ class ResetPasswordViewModel(
     val uiState: StateFlow<ResetPasswordUiState> = _uiState.asStateFlow()
 
     fun updateEmail(value: String) {
-        _uiState.value = _uiState.value.copy(email = value)
+        _uiState.update { it.copy(email = value, errorMessage = null) }
     }
 
-    fun sendResetLink() {
+    fun updateOtpCode(value: String) {
+        _uiState.update { it.copy(otpCode = value, errorMessage = null) }
+    }
+
+    fun updateNewPassword(value: String) {
+        _uiState.update { it.copy(newPassword = value, errorMessage = null) }
+    }
+
+    fun resetToInitialStep() {
+        _uiState.update {
+            it.copy(
+                step = ResetStep.EMAIL,
+                isSuccess = false,
+                errorMessage = null,
+                otpCode = "",
+                newPassword = ""
+            )
+        }
+    }
+
+    fun sendResetCode() {
         val state = _uiState.value
         if (state.email.isBlank()) {
-            _uiState.value = state.copy(errorMessage = "Email is required", successMessage = null)
+            _uiState.update { it.copy(errorMessage = "Email is required") }
             return
         }
 
         viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             try {
-                _uiState.value = _uiState.value.copy(
-                    isLoading = true,
-                    errorMessage = null,
-                    successMessage = null,
-                    isSuccess = false
-                )
-                val success = model.resetPassword(_uiState.value.email) // reset call
+                val success = model.resetPassword(state.email)
                 if (success) {
-                    _uiState.value = _uiState.value.copy(
-                        isLoading = false,
-                        isSuccess = true,
-                        successMessage = "Reset email sent"
-                    )
+                    _uiState.update { it.copy(isLoading = false, step = ResetStep.VERIFY) }
                 } else {
-                    _uiState.value = _uiState.value.copy(
-                        isLoading = false,
-                        errorMessage = "Could not send reset email"
-                    )
+                    _uiState.update { it.copy(isLoading = false, errorMessage = "Could not send code") }
                 }
             } catch (e: Exception) {
-                _uiState.value = _uiState.value.copy(
-                    isLoading = false,
-                    errorMessage = "Reset failed"
-                )
+                _uiState.update { it.copy(isLoading = false, errorMessage = e.message ?: "Reset failed") }
+            }
+        }
+    }
+
+    fun verifyCode() {
+        val state = _uiState.value
+        if (state.otpCode.length < 6) {
+            _uiState.update { it.copy(errorMessage = "Enter valid 6-digit code") }
+            return
+        }
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            try {
+                val success = model.verifyResetCode(state.email, state.otpCode)
+                if (success) {
+                    _uiState.update { it.copy(isLoading = false, step = ResetStep.NEW_PASSWORD) }
+                } else {
+                    _uiState.update { it.copy(isLoading = false, errorMessage = "Invalid or expired code") }
+                }
+            } catch (e: Exception) {
+                _uiState.update { it.copy(isLoading = false, errorMessage = "Verification failed") }
+            }
+        }
+    }
+
+    fun updatePassword() {
+        val state = _uiState.value
+        if (state.newPassword.length < 6) {
+            _uiState.update { it.copy(errorMessage = "Password must be at least 6 characters") }
+            return
+        }
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            try {
+                val success = model.updateUserPassword(state.newPassword)
+                if (success) {
+                    _uiState.update { it.copy(isLoading = false, isSuccess = true) }
+                } else {
+                    _uiState.update { it.copy(isLoading = false, errorMessage = "Could not update password") }
+                }
+            } catch (e: Exception) {
+                _uiState.update { it.copy(isLoading = false, errorMessage = "Update failed") }
             }
         }
     }

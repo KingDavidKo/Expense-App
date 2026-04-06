@@ -10,6 +10,8 @@ class MockAuthRepository(
     )
     private var loggedInUser: String? = if (initiallyLoggedIn) "mock-user-id" else null
 
+    private var lastSentOtp: String? = null
+
     override suspend fun login(email: String, password: String): Boolean {
         val success = users[email] == password
         if (success) loggedInUser = email
@@ -23,7 +25,19 @@ class MockAuthRepository(
     }
 
     override suspend fun resetPassword(email: String): Boolean {
-        return users.containsKey(email)
+        val exists = users.containsKey(email)
+        if (exists) lastSentOtp = "123456"
+        return exists
+    }
+
+    override suspend fun verifyResetCode(email: String, code: String): Boolean {
+        return code == "123456" || code == lastSentOtp
+    }
+
+    override suspend fun updateUserPassword(newPassword: String): Boolean {
+        val email = loggedInUser ?: "test@test.com"
+        users[email] = newPassword
+        return true
     }
 
     override fun isLoggedIn(): Boolean = loggedInUser != null

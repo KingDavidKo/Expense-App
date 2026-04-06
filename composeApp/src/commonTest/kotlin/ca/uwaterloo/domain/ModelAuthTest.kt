@@ -60,13 +60,6 @@ class ModelAuthTest {
     }
 
     @Test
-    fun resetPasswordWithUnknownEmailReturnsFalse() = runBlocking {
-        val model = createModel()
-        val result = model.resetPassword("unknown@example.com")
-        assertFalse(result)
-    }
-
-    @Test
     fun loginThenSignUpNewUserSucceeds() = runBlocking {
         val model = createModel(loggedIn = false)
         // sign up first

@@ -4,7 +4,7 @@ package ca.uwaterloo.data
 import ca.uwaterloo.domain.AuthRepository
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.builtin.Email
-
+import io.github.jan.supabase.auth.OtpType
 class SupabaseAuthRepository : AuthRepository {
 
     override suspend fun login(email: String, password: String): Boolean {
@@ -39,6 +39,32 @@ class SupabaseAuthRepository : AuthRepository {
             true
         } catch (e: Exception) {
             println("SUPABASE RESET PASSWORD ERROR: ${e.message}")
+            false
+        }
+    }
+
+    override suspend fun verifyResetCode(email: String, code: String): Boolean {
+        return try {
+            SupabaseClient.client.auth.verifyEmailOtp(
+                type = OtpType.Email.RECOVERY,
+                email = email,
+                token = code
+            )
+            true
+        } catch (e: Exception) {
+            println("SUPABASE VERIFY OTP ERROR: ${e.message}")
+            false
+        }
+    }
+
+    override suspend fun updateUserPassword(newPassword: String): Boolean {
+        return try {
+            SupabaseClient.client.auth.updateUser {
+                password = newPassword
+            }
+            true
+        } catch (e: Exception) {
+            println("SUPABASE UPDATE PASSWORD ERROR: ${e.message}")
             false
         }
     }

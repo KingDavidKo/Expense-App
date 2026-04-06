@@ -18,11 +18,7 @@ Home Page Screenshot\
 Link to Youtube Video: 
 * For a more detailed breakdown of the features, please scroll below to see the Usage Guide
 
-Software releases
-Sprint 1 Demo: Version 0.10 release\
-Sprint 2 Demo: Version 0.20 release\
-Sprint 3 Demo: Version 0.30 release\
-Sprint 4 Demo: Version 0.40 release\
+Software releases\
 Final submission: Version 1.0.0 final release
 
 ### Acknowledgements

@@ -31,7 +31,7 @@ class ResetPasswordViewModelTest {
     @Test
     fun sendResetLinkWithBlankEmailSetsValidationError() {
         val viewModel = createViewModel()
-        viewModel.sendResetLink()
+        viewModel.sendResetCode()
         assertEquals("Email is required", viewModel.uiState.value.errorMessage)
     }
 
@@ -39,7 +39,7 @@ class ResetPasswordViewModelTest {
     fun sendResetLinkWithWhitespaceOnlyEmailSetsValidationError() {
         val viewModel = createViewModel()
         viewModel.updateEmail("   ")
-        viewModel.sendResetLink()
+        viewModel.sendResetCode()
         assertEquals("Email is required", viewModel.uiState.value.errorMessage)
     }
 

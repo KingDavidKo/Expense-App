@@ -69,7 +69,7 @@ These resources were referenced for ideas and implementation guidance only, no c
 
 ## 2. Project Information
 [Here's our Team Contract](/Team%20Contract)\
-[Here's our Project Proposal](https://git.uwaterloo.ca/dyli/monkey/-/wikis/Project-Proposal)\
+[Here's our Project Proposal](https://git.uwaterloo.ca/dyli/monkey/-/wikis/Project-Proposal?version_id=b7f67bd04c3f956e9be34d07ddee17836ef98ea5&version_number=26)\
 [Here's our Meeting Minutes](/Meeting%20Minutes)\
 [Here's our Team Reflections Page](https://git.uwaterloo.ca/dyli/monkey/-/wikis/Team-Reflections)
 

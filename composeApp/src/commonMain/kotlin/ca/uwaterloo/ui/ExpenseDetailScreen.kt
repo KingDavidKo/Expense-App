@@ -135,7 +135,7 @@ fun ExpenseDetailScreen(
 
 @Composable
 private fun ViewModeContent(expense: Expense) {
-    // Amount Header Card
+    // Amount Header Card (should be modifiable)
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),

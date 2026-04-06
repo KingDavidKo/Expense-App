@@ -19,4 +19,4 @@ class MockReceiptRepository : ReceiptRepository {
             ReceiptItem("Tax", 2.90)
         )
     )
-}
+} // mock receipt data (tested)

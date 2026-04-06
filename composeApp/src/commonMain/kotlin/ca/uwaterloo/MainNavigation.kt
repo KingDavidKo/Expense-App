@@ -104,7 +104,7 @@ fun MainNavigation(model: Model) {
             }
         }
     ) {
-        // Part of scaffold's rules (innerPadding)
+        // Part of scaffold's rules (innerPadding) update: all implemented apr 2
             innerPadding ->
         Box(modifier = Modifier.padding(innerPadding)) {
             when (currentScreen) {

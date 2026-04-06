@@ -4,6 +4,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import ca.uwaterloo.domain.Category
 
+// this stores category metadata : id, display name, expenseCategory grouping, tax deductable?, and optional taxTip
 @Entity(tableName = "categories")
 data class CategoryEntity(
     @PrimaryKey val id: String,
@@ -12,7 +13,6 @@ data class CategoryEntity(
     val isTaxDeductible: Boolean,
     val taxTip: String? = null
 )
-
 fun CategoryEntity.toDomain() = Category(
     id = id,
     name = name,

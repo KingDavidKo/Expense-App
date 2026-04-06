@@ -150,7 +150,7 @@ fun AITaxAdvisorScreen(
         }
     }
 }
-
+// chat at the top before tax tips
 @Composable
 private fun ChatBubble(message: ChatMessage) {
     val containerColor = if (message.isUser) AppColors.Blue600 else Color.White

@@ -8,8 +8,8 @@ import io.github.jan.supabase.postgrest.from
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+// checking budget authentication
 class SupabaseBudgetRepository : BudgetRepository {
-
     private val client = SupabaseClient.client
 
     override suspend fun getBudgets(): List<Budget> = withContext(Dispatchers.Default) {
@@ -21,7 +21,7 @@ class SupabaseBudgetRepository : BudgetRepository {
     override suspend fun saveBudget(budget: Budget) {
         withContext(Dispatchers.Default) {
             client.from("budgets").upsert(budget)
-        }
+        } // fixed on Mar 5
     }
 
     override suspend fun updateBudget(budget: Budget) {

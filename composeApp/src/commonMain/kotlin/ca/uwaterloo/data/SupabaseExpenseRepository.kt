@@ -35,7 +35,7 @@ class SupabaseExpenseRepository : ExpenseRepository {
     }
 
     suspend fun uploadReceiptImage(expenseId: String, imageBytes: ByteArray): String {
-        return withContext(Dispatchers.IO) {
+        return withContext(Dispatchers.IO) { // image helper func for upload
             val bucket = client.storage.from("receipts")
             val fileName = "$expenseId.jpg"
 
@@ -50,7 +50,7 @@ class SupabaseExpenseRepository : ExpenseRepository {
     }
 
     suspend fun downloadReceiptImage(remotePath: String): ByteArray? {
-        return withContext(Dispatchers.IO) {
+        return withContext(Dispatchers.IO) { // image helper func for download
             try {
                 val fileName = remotePath.substringAfterLast("/")
                 val bucket = client.storage.from("receipts")

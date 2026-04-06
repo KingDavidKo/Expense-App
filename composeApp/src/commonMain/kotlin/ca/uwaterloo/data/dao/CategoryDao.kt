@@ -7,7 +7,7 @@ import androidx.room.Query
 import ca.uwaterloo.data.entity.CategoryEntity
 
 @Dao
-interface CategoryDao {
+interface CategoryDao { // reads all categories and bulk-insert  categories
     @Query("SELECT * FROM categories")
     suspend fun getAllCategories(): List<CategoryEntity>
 

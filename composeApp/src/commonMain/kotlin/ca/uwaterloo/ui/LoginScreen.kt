@@ -254,7 +254,7 @@ fun LoginScreen( // screen entry and call backs
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
-                    text = "Don't have an account? ",
+                    text = "Don't have an account? ", // sign up alternative
                     color = Color.White,
                     style = MaterialTheme.typography.bodyMedium
                 )

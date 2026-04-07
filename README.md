@@ -91,7 +91,7 @@ Use mermaid.live to visualize the diagrams:\
   Add your Gemini API key to `local.properties` (project root):                                                                                                                 
    
   ```properties
-  GEMINI_API_KEY=AIzaSyD_eBZkvT0rwRSleyoNpYKmU5sy6ooJSfE
+  GEMINI_API_KEY=[YOUR_KEY]
   # Can use the key provided above or create one for free in https://aistudio.google.com/
   ```
 

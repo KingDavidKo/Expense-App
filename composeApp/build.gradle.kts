@@ -178,9 +178,14 @@ compose.desktop {
         mainClass = "ca.uwaterloo.MainKt"
 
         nativeDistributions {
+            modules("java.net.http")
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-            packageName = "ca.uwaterloo"
+            packageName = "ExpenseTracker"
             packageVersion = "1.0.0"
+
+            macOS {
+                iconFile.set(project.file("src/jvmMain/resources/icon.icns"))
+            }
         }
     }
 }

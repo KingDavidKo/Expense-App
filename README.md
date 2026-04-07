@@ -19,7 +19,7 @@ Link to Youtube Video: https://www.youtube.com/watch?v=-L_7dJvm79A
 * For a more detailed breakdown of the features, please scroll below to see the Usage Guide
 
 Software releases\
-Final submission: Version 1.0.0 final release
+Final submission: [Version 1.0.0 final release](https://git.uwaterloo.ca/dyli/monkey/-/wikis/Version-1.0.0-Release)
 
 ### Acknowledgements
 List of third party libraries used:
@@ -102,9 +102,5 @@ Use mermaid.live to visualize the diagrams:\
   2. We also implemented the second optional requirement of Web Services, where we used external API from gemini in to implement our receipt scanning and tax advisor agent features. The API draws real-time data to answer tax inquries and the latest deduction policy changes in 2026
 
 
----
-## Release
-
-[Version 1.0.0 Release](https://git.uwaterloo.ca/dyli/monkey/-/wikis/Version-1.0.0-Release)
 ---
 Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)…
